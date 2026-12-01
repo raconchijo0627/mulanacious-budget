@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Budget Tracker - Manage Your Household Finances</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Outfit and Work Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
+
+  <style>
+    :root {
+      --primary: #0EA5E9;
+      --cta: #F97316;
+      --background: #F0F9FF;
+      --text: #0C4A6E;
+      --card: #FFFFFF;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+    body {
+      font-family: 'Work Sans', sans-serif;
+      background-color: var(--background);
+      color: var(--text);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .bg-primary {
+      background-color: var(--primary);
+    }
+
+    .bg-cta {
+      background-color: var(--cta);
+    }
+
+    .text-primary {
+      color: var(--primary);
+    }
+
+    .text-cta {
+      color: var(--cta);
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .padding {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .focus-outline-none:focus {
+      outline: none;
+    }
+
+    .focus-ring-2:focus {
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .focus-ring-offset-2:focus {
+      outline: 2px solid var(--background);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="sr-only focus:not-sr-only">Skip to main content</a>
+
+  <main id="main">
+    <!-- Task 2: Hero Section with Device Mockup -->
+    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-primary text-white text-center">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+        <h1 class="text-5xl md:text-7xl font-black tracking-tight mb-4">
+          Family Budget Tracker
+        </h1>
+        <p class="text-xl md:text-2xl text-gray-200 mb-8">
+          Simplify your household finances with an intuitive, high-contrast interface designed for clarity.
+        </p>
+
+        <!-- Lead Magnet Form -->
+        <form action="#" method="POST" class="space-y-4">
+          <div>
+            <label for="email" class="sr-only focus:not-sr-only">Email address</label>
+            <input type="email" id="email" placeholder="your@email.com" required class="w-full p-3 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500 focus:outline-none focus:ring-2">
+          </div>
+          <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-lg cursor-pointer transition-colors duration-200">
+            Get My Free Budget Plan
+          </button>
+        </form>
+
+        <!-- Phone Mockup Div -->
+        <div class="rounded-lg shadow-lg bg-white p-6 w-full md:w-1/2" aria-label="Phone mockup showing app interface">
+          <div class="flex items-center justify-center h-32 md:h-48 bg-sky-500 rounded-xl shadow-md">
+            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task 3: Features Section with Icons -->
+    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 items-center">
+        <div class="space-y-4">
+          <h2 class="text-3xl font-black mb-4">Key Features</h2>
+          <div class="grid md:grid-cols-3 gap-8">
+            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+              <i data-lucide="bar-chart-2" class="w-12 h-12 text-sky-500 mb-4"></i>
+              <h3 class="text-xl font-bold mb-2">Budget Insights</h3>
+              <p class="text-gray-600">Track spending patterns across all family members.</p>
+            </div>
+            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+              <i data-lucide="users" class="w-12 h-12 text-orange-500 mb-4"></i>
+              <h3 class="text-xl font-bold mb-2">Shared Goals</h3>
+              <p class="text-gray-600">Set and track shared financial goals for the whole house.</p>
+            </div>
+            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+              <i data-lucide="shield" class="w-12 h-12 text-purple-500 mb-4"></i>
+              <h3 class="text-xl font-bold mb-2">Secure Data</h3>
+              <p class="text-gray-600">End-to-end encryption for sensitive budget data.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task 4: Testimonials & Star Ratings -->
+    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-primary text-white">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 items-center">
+        <div class="space-y-4">
+          <h2 class="text-3xl font-black mb-4">What Our Families Say</h2>
+          <div class="grid md:grid-cols-3 gap-8">
+            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+              <div class="flex items-center gap-1 text-yellow-400 mb-4 w-12 h-12">
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              </div>
+              <p class="text-gray-200 mb-4">"This app makes managing our household budget so simple. The real-time insights are a game-changer!"</p>
+              <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600"><i data-lucide="user" class="w-6 h-6"></i></div>
+                <div>
+                  <p class="font-bold">Sarah M.</p>
+                  <p class="text-sm text-gray-500">Family Manager</p>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+              <div class="flex items-center gap-1 text-yellow-400 mb-4 w-12 h-12">
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              </div>
+              <p class="text-gray-200 mb-4">"Incredible feature set! The ability to share goals with other families has changed everything."</p>
+              <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600"><i data-lucide="user" class="w-6 h-6"></i></div>
+                <div>
+                  <p class="font-bold">James L.</p>
+                  <p class="text-sm text-gray-500">Parent</p>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+              <div class="flex items-center gap-1 text-yellow-400 mb-4 w-12 h-12">
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+              </div>
+              <p class="text-gray-200 mb-4">"Best budgeting tool I've used. The mobile QR code download is perfect for quick access on the go."</p>
+              <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600"><i data-lucide="user" class="w-6 h-6"></i></div>
+                <div>
+                  <p class="font-bold">Emily K.</p>
+                  <p class="text-sm text-gray-500">Teacher</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task 5: Final CTA & Download Buttons -->
+    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="space-y-4">
+          <h2 class="text-3xl font-black mb-4">Ready to Start?</h2>
+          <p class="text-gray-600 mb-8">Join thousands of families who have taken control of their finances.</p>
+          <form action="#" method="POST" class="space-y-4">
+            <div>
+              <label for="phone" class="sr-only focus:not-sr-only">Phone number</label>
+              <input type="tel" id="phone" placeholder="+1 (555) 123-4567" required class="w-full p-3 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500 focus:outline-none focus:ring-2">
+            </div>
+            <button type="submit" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-lg cursor-pointer transition-colors duration-200">
+              Sign Up Now
+            </button>
+          </form>
+        </div>
+
+        <!-- Sticky Bottom Bar -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg p-4 z-50">
+          <div class="container mx-auto px-4 flex justify-center gap-4">
+            <button class="bg-black text-white font-bold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">App Store</button>
+            <button class="bg-black text-white font-bold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">Play Store</button>
+          </div>
+        </div>
+
+        <!-- QR Code Placeholder -->
+        <div class="w-24 h-24 bg-white rounded shadow-md" role="img" aria-label="Scan to download">
+          <div class="text-center text-gray-500">Scan to download</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
