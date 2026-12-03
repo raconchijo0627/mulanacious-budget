@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,6 +28,11 @@
         transition-duration: 0ms !important;
         animation-duration: 0ms !important;
         animation-iteration-count: 1 !important;
+      }
+      .reveal, .reveal-child {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
       }
     }
 
@@ -90,6 +95,44 @@
     .focus-ring-offset-2:focus {
       outline: 2px solid var(--background);
     }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal-child {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible .reveal-child {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Ensure content visible if JS fails to load */
+    .no-js .reveal,
+    .no-js .reveal-child {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Stagger delay utilities */
+    .delay-0 { transition-delay: 0ms; }
+    .delay-100 { transition-delay: 100ms; }
+    .delay-200 { transition-delay: 200ms; }
+    .delay-300 { transition-delay: 300ms; }
+    .delay-400 { transition-delay: 400ms; }
+    .delay-500 { transition-delay: 500ms; }
   </style>
 </head>
 <body>
@@ -129,11 +172,11 @@
     </section>
 
     <!-- Screenshots Carousel -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white">
+    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white reveal">
       <div class="max-w-7xl mx-auto">
         <h2 class="text-3xl font-black mb-12 text-center">See it in action</h2>
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200 group">
+          <div class="reveal-child rounded-xl overflow-hidden shadow-lg border border-gray-200 group delay-0">
             <div class="h-64 bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors duration-200">
               <svg class="w-16 h-16 text-gray-400 group-hover:text-gray-600 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
@@ -141,7 +184,7 @@
             </div>
             <p class="p-4 text-sm text-gray-600 text-center">Dashboard view with spending insights</p>
           </div>
-          <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200 group">
+          <div class="reveal-child rounded-xl overflow-hidden shadow-lg border border-gray-200 group delay-100">
             <div class="h-64 bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors duration-200">
               <svg class="w-16 h-16 text-gray-400 group-hover:text-gray-600 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
@@ -149,7 +192,7 @@
             </div>
             <p class="p-4 text-sm text-gray-600 text-center">Shared family goals tracking</p>
           </div>
-          <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200 group">
+          <div class="reveal-child rounded-xl overflow-hidden shadow-lg border border-gray-200 group delay-200">
             <div class="h-64 bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors duration-200">
               <svg class="w-16 h-16 text-gray-400 group-hover:text-gray-600 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -162,22 +205,22 @@
     </section>
 
     <!-- Task 3: Features Section with Icons -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white">
+    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white reveal">
       <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 items-center">
         <div class="space-y-4">
           <h2 class="text-3xl font-black mb-4">Key Features</h2>
           <div class="grid md:grid-cols-3 gap-8">
-            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-0">
               <i data-lucide="bar-chart-2" class="w-12 h-12 text-sky-500 mb-4"></i>
               <h3 class="text-xl font-bold mb-2">Budget Insights</h3>
               <p class="text-gray-600">Track spending patterns across all family members.</p>
             </div>
-            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-100">
               <i data-lucide="users" class="w-12 h-12 text-orange-500 mb-4"></i>
               <h3 class="text-xl font-bold mb-2">Shared Goals</h3>
               <p class="text-gray-600">Set and track shared financial goals for the whole house.</p>
             </div>
-            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-200">
               <i data-lucide="shield" class="w-12 h-12 text-purple-500 mb-4"></i>
               <h3 class="text-xl font-bold mb-2">Secure Data</h3>
               <p class="text-gray-600">End-to-end encryption for sensitive budget data.</p>
@@ -188,12 +231,12 @@
     </section>
 
     <!-- Task 4: Testimonials & Star Ratings -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-primary text-white">
+    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-primary text-white reveal">
       <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 items-center">
         <div class="space-y-4">
           <h2 class="text-3xl font-black mb-4">What Our Families Say</h2>
           <div class="grid md:grid-cols-3 gap-8">
-            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-0">
               <div class="flex items-center gap-1 text-amber-600 mb-4">
                 <i data-lucide="star" class="w-5 h-5 fill-current"></i>
                 <i data-lucide="star" class="w-5 h-5 fill-current"></i>
@@ -210,7 +253,7 @@
                 </div>
               </div>
             </div>
-            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-100">
               <div class="flex items-center gap-1 text-amber-600 mb-4">
                 <i data-lucide="star" class="w-5 h-5 fill-current"></i>
                 <i data-lucide="star" class="w-5 h-5 fill-current"></i>
@@ -227,7 +270,7 @@
                 </div>
               </div>
             </div>
-            <div class="rounded-lg border p-6 bg-white shadow-sm group">
+            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-200">
               <div class="flex items-center gap-1 text-amber-600 mb-4">
                 <i data-lucide="star" class="w-5 h-5 fill-current"></i>
                 <i data-lucide="star" class="w-5 h-5 fill-current"></i>
@@ -250,9 +293,9 @@
     </section>
 
     <!-- Task 5: Final CTA & Download Buttons -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white">
+    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white reveal">
       <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-        <div class="space-y-4">
+        <div class="reveal-child space-y-4 delay-0">
           <h2 class="text-3xl font-black mb-4">Ready to Start?</h2>
           <p class="text-gray-600 mb-8">Join thousands of families who have taken control of their finances.</p>
           <form action="#" method="POST" class="space-y-4">
@@ -267,15 +310,15 @@
         </div>
 
         <!-- Sticky Bottom Bar -->
-        <div class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg p-4 z-50">
+        <div class="reveal-child fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg p-4 z-50 delay-100">
           <div class="container mx-auto px-4 flex justify-center gap-4">
             <button type="button" class="bg-black text-white font-bold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">App Store</button>
-            <button type="button" class="bg-black text-white font-bold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">Play Store</button>
+            <button type="button" class="reveal-child bg-black text-white font-bold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 delay-200">Play Store</button>
           </div>
         </div>
 
         <!-- QR Code Placeholder -->
-        <div class="w-24 h-24 bg-white rounded shadow-md" role="img" aria-label="Scan to download">
+        <div class="reveal-child w-24 h-24 bg-white rounded shadow-md delay-200" role="img" aria-label="Scan to download">
           <div class="text-center text-gray-500">Scan to download</div>
         </div>
       </div>
@@ -283,6 +326,28 @@
   </main>
 
   <script>
+    // Remove no-js class immediately
+    document.documentElement.classList.remove('no-js');
+
+    // Intersection Observer for scroll reveals
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target); // animate once
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    } else {
+      // Reduced motion: make all reveal elements immediately visible
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+    }
+
+    // Lucide icons
     if (typeof lucide !== 'undefined') {
       lucide.createIcons();
     }
