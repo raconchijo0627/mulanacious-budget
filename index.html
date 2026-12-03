@@ -3,13 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Budget Tracker</title>
-  <meta name="description" content="Track your family finances with ease. Budget, save, and achieve your financial goals together.">
+  <title>Family Budget Tracker — Track Family Finances Together</title>
+  <meta name="description" content="Track your family finances with ease. Budget, save, and achieve your financial goals together. Fully offline, privacy-first, no account required.">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
   <!-- Google Fonts: Outfit (headings) + Work Sans (body) -->
@@ -18,106 +16,457 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Custom Styles -->
   <link rel="stylesheet" href="./styles.css">
+  <style>
+    /* Landing page specific styles */
+    .hero-gradient {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, #0F172A 100%);
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .floating-element[data-animate-delay="2s"] {
+      animation-delay: -2s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .feature-card { transition: none; }
+      .floating-element { animation: none; }
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen bg-white dark:bg-slate-950">
   <a href="#main" class="skip-link">Skip to main content</a>
 
-  <!-- Desktop Sidebar Navigation -->
-  <nav id="sidebar" class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 bg-white border-r border-slate-200" aria-label="Main navigation">
-    <div class="p-6 border-b border-slate-200">
-      <h1 class="text-xl font-black text-slate-900">Family Budget</h1>
-      <p class="text-xs text-slate-500 mt-1">Tracker</p>
-    </div>
-    <ul class="space-y-1 p-4">
-      <li>
-        <a href="#dashboard" data-view="dashboard" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Dashboard">
-          <i data-lucide="layout-dashboard" class="w-5 h-5 flex-shrink-0"></i>
-          <span>Dashboard</span>
+  <!-- Navigation -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">
+            <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+          </div>
+          <span class="text-xl font-black text-slate-900 dark:text-slate-100">Family Budget</span>
+        </div>
+        <div class="hidden md:flex items-center gap-6">
+          <a href="#features" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Features</a>
+          <a href="#screenshots" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Screenshots</a>
+          <a href="#faq" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">FAQ</a>
+        </div>
+        <a href="app.html" class="btn btn-primary hidden sm:inline-flex">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          <span>Try Demo</span>
         </a>
-      </li>
-      <li>
-        <a href="#transactions" data-view="transactions" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Transactions">
-          <i data-lucide="list" class="w-5 h-5 flex-shrink-0"></i>
-          <span>Transactions</span>
-        </a>
-      </li>
-      <li>
-        <a href="#budgets" data-view="budgets" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Budgets">
-          <i data-lucide="target" class="w-5 h-5 flex-shrink-0"></i>
-          <span>Budgets</span>
-        </a>
-      </li>
-      <li>
-        <a href="#goals" data-view="goals" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Goals">
-          <i data-lucide="flag" class="w-5 h-5 flex-shrink-0"></i>
-          <span>Goals</span>
-        </a>
-      </li>
-      <li>
-        <a href="#insights" data-view="insights" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Insights">
-          <i data-lucide="bar-chart-2" class="w-5 h-5 flex-shrink-0"></i>
-          <span>Insights</span>
-        </a>
-      </li>
-      <li>
-        <a href="#categories" data-view="categories" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Categories">
-          <i data-lucide="tag" class="w-5 h-5 flex-shrink-0"></i>
-          <span>Categories</span>
-        </a>
-      </li>
-      <li>
-        <a href="#settings" data-view="settings" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Settings">
-          <i data-lucide="settings" class="w-5 h-5 flex-shrink-0"></i>
-          <span>Settings</span>
-        </a>
-      </li>
-    </ul>
-  </nav>
-
-  <!-- Main Content Area -->
-  <main id="main" class="min-h-screen bg-slate-50 lg:ml-72">
-    <!-- Mobile Header -->
-    <header class="lg:hidden sticky top-0 z-40 bg-white border-b border-slate-200">
-      <div class="flex items-center justify-between p-4">
-        <h1 class="text-xl font-black text-slate-900">Family Budget</h1>
-        <button type="button" id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
-          <i data-lucide="menu" class="w-6 h-6"></i>
-        </button>
       </div>
-      <!-- Mobile Navigation Drawer -->
-      <nav id="mobile-nav" class="hidden lg:hidden bg-white border-b border-slate-200" aria-label="Mobile navigation">
-        <ul class="grid grid-cols-4 gap-1 p-4">
-          <li><a href="#dashboard" data-view="dashboard" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Dashboard"><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="text-xs">Dashboard</span></a></li>
-          <li><a href="#transactions" data-view="transactions" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Transactions"><i data-lucide="list" class="w-5 h-5"></i><span class="text-xs">Transactions</span></a></li>
-          <li><a href="#budgets" data-view="budgets" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Budgets"><i data-lucide="target" class="w-5 h-5"></i><span class="text-xs">Budgets</span></a></li>
-          <li><a href="#goals" data-view="goals" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Goals"><i data-lucide="flag" class="w-5 h-5"></i><span class="text-xs">Goals</span></a></li>
-          <li><a href="#insights" data-view="insights" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Insights"><i data-lucide="bar-chart-2" class="w-5 h-5"></i><span class="text-xs">Insights</span></a></li>
-          <li><a href="#categories" data-view="categories" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Categories"><i data-lucide="tag" class="w-5 h-5"></i><span class="text-xs">Categories</span></a></li>
-          <li><a href="#settings" data-view="settings" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Settings"><i data-lucide="settings" class="w-5 h-5"></i><span class="text-xs">Settings</span></a></li>
-        </ul>
-      </nav>
-    </header>
+    </nav>
+  </header>
 
-    <!-- View Container -->
-    <div id="view-container" class="p-4 lg:p-8">
-      <!-- Views rendered here -->
-    </div>
+  <main id="main">
+    <!-- Hero Section -->
+    <section class="hero-gradient relative overflow-hidden pt-32 pb-20 lg:pt-48 lg:pb-32" aria-labelledby="hero-title">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--primary)/20%,_transparent_70%)]"></div>
+      <div class="absolute inset-0 bg-[url(&quot;data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E&quot;)] opacity-50"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white text-sm font-medium mb-6">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            100% Offline • No Account Required • Privacy First
+          </span>
+          <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
+            Track Family Finances
+            <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-sky-300">Together</span>
+          </h1>
+          <p class="text-lg sm:text-xl text-slate-200/90 mb-8 max-w-2xl leading-relaxed">
+            A beautiful, privacy-first budget tracker built for families. Set budgets, track spending, save for goals, and gain insights — all stored locally in your browser.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4">
+            <a href="app.html" class="btn btn-primary btn-lg group w-full sm:w-auto justify-center">
+              <i data-lucide="play" class="w-5 h-5"></i>
+              <span>Try Demo Free</span>
+              <i data-lucide="arrow-right" class="w-5 h-5 transition-transform group-hover:translate-x-1"></i>
+            </a>
+            <a href="#features" class="btn btn-secondary btn-lg w-full sm:w-auto justify-center">
+              <i data-lucide="list" class="w-5 h-5"></i>
+              <span>View Features</span>
+            </a>
+          </div>
+          <p class="mt-6 text-sm text-slate-300/70">No sign-up • No data leaves your device • Works offline</p>
+        </div>
+
+        <!-- Floating preview cards -->
+        <div class="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-10">
+          <div class="floating-element animate-float-slow bg-white/5 border border-white/10 rounded-2xl p-6 w-80 backdrop-blur-sm">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-5 h-5 text-emerald-400"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">Monthly Net</p>
+                <p class="font-bold text-white text-lg">+$1,247</p>
+              </div>
+            </div>
+            <div class="h-24 bg-gradient-to-t from-emerald-500/20 to-transparent rounded-lg"></div>
+          </div>
+          <div class="floating-element animate-float mt-6 bg-white/5 border border-white/10 rounded-2xl p-6 w-80 backdrop-blur-sm" data-animate-delay="2s">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-lg bg-sky-500/20 flex items-center justify-center">
+                <i data-lucide="flag" class="w-5 h-5 text-sky-400"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-400">Active Goals</p>
+                <p class="font-bold text-white text-lg">3 / 5 Complete</p>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-300">Emergency Fund</span>
+                <span class="text-emerald-400 font-medium">57%</span>
+              </div>
+              <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full bg-opacity-100 w-5/6"></div>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-300">Family Vacation</span>
+                <span class="text-sky-400 font-medium">44%</span>
+              </div>
+              <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-sky-500 rounded-full bg-opacity-100 w-4/6"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 lg:py-32 bg-slate-50 dark:bg-slate-900" aria-labelledby="features-title">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 id="features-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
+            Everything Your Family Needs
+          </h2>
+          <p class="text-lg text-slate-600 dark:text-slate-400">
+            Built with modern web standards — no frameworks, no build step, just vanilla JavaScript.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Feature 1 -->
+          <article class="feature-card card p-6 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center mb-4">
+              <i data-lucide="layout-dashboard" class="w-6 h-6 text-sky-600 dark:text-sky-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Dashboard</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Real-time overview of income, expenses, net savings, and savings rate with trend charts.</p>
+          </article>
+
+          <!-- Feature 2 -->
+          <article class="feature-card card p-6 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-4">
+              <i data-lucide="list" class="w-6 h-6 text-emerald-600 dark:text-emerald-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Transactions</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Full CRUD with filters, pagination, categories, and family member tagging.</p>
+          </article>
+
+          <!-- Feature 3 -->
+          <article class="feature-card card p-6 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-4">
+              <i data-lucide="target" class="w-6 h-6 text-amber-600 dark:text-amber-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Budgets</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Category budgets with progress bars, visual charts, and overspend alerts.</p>
+          </article>
+
+          <!-- Feature 4 -->
+          <article class="feature-card card p-6 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-4">
+              <i data-lucide="flag" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Savings Goals</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Progress rings, deadline projections, monthly contribution tracking.</p>
+          </article>
+
+          <!-- Feature 5 -->
+          <article class="feature-card card p-6 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center mb-4">
+              <i data-lucide="bar-chart-2" class="w-6 h-6 text-rose-600 dark:text-rose-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Insights</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">4 interactive charts: category breakdown, trends, member comparison, net worth.</p>
+          </article>
+
+          <!-- Feature 6 -->
+          <article class="feature-card card p-6 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center mb-4">
+              <i data-lucide="tag" class="w-6 h-6 text-indigo-600 dark:text-indigo-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Categories</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Custom icons, colors, drag-to-reorder, budgets per category.</p>
+          </article>
+
+          <!-- Feature 7 -->
+          <article class="feature-card card p-6 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center mb-4">
+              <i data-lucide="users" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Family Sharing</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Multiple members, per-member data, switching, comparison charts.</p>
+          </article>
+
+          <!-- Feature 8 -->
+          <article class="feature-card card p-6 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center mb-4">
+              <i data-lucide="download" class="w-6 h-6 text-teal-600 dark:text-teal-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Data Ownership</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Export/import JSON, localStorage only, offline-first, no server.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots Section -->
+    <section id="screenshots" class="py-20 lg:py-32 bg-white dark:bg-slate-950" aria-labelledby="screenshots-title">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 id="screenshots-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
+            See It In Action
+          </h2>
+          <p class="text-lg text-slate-600 dark:text-slate-400">
+            Clean, responsive interface that works on any device.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+          <!-- Screenshot 1 -->
+          <div class="card overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-800 p-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700">
+              <div class="w-3 h-3 rounded-full bg-red-400"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
+              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+              <div class="flex-1"></div>
+              <span class="text-xs text-slate-500 font-mono">app.html#dashboard</span>
+            </div>
+            <div class="p-6 bg-slate-50 dark:bg-slate-900 min-h-[300px] flex items-center justify-center">
+              <div class="text-center">
+                <i data-lucide="layout-dashboard" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4"></i>
+                <p class="text-slate-500 dark:text-slate-400">Dashboard with stats, charts &amp; alerts</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screenshot 2 -->
+          <div class="card overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-800 p-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700">
+              <div class="w-3 h-3 rounded-full bg-red-400"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
+              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+              <div class="flex-1"></div>
+              <span class="text-xs text-slate-500 font-mono">app.html#insights</span>
+            </div>
+            <div class="p-6 bg-slate-50 dark:bg-slate-900 min-h-[300px] flex items-center justify-center">
+              <div class="text-center">
+                <i data-lucide="bar-chart-2" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4"></i>
+                <p class="text-slate-500 dark:text-slate-400">4 interactive Chart.js visualizations</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screenshot 3 -->
+          <div class="card overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-800 p-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700">
+              <div class="w-3 h-3 rounded-full bg-red-400"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
+              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+              <div class="flex-1"></div>
+              <span class="text-xs text-slate-500 font-mono">app.html#goals</span>
+            </div>
+            <div class="p-6 bg-slate-50 dark:bg-slate-900 min-h-[300px] flex items-center justify-center">
+              <div class="text-center">
+                <i data-lucide="flag" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4"></i>
+                <p class="text-slate-500 dark:text-slate-400">Progress rings &amp; deadline tracking</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screenshot 4 -->
+          <div class="card overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-800 p-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700">
+              <div class="w-3 h-3 rounded-full bg-red-400"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
+              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+              <div class="flex-1"></div>
+              <span class="text-xs text-slate-500 font-mono">app.html#settings</span>
+            </div>
+            <div class="p-6 bg-slate-50 dark:bg-slate-900 min-h-[300px] flex items-center justify-center">
+              <div class="text-center">
+                <i data-lucide="settings" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4"></i>
+                <p class="text-slate-500 dark:text-slate-400">Full settings &amp; data management</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-10">
+          <a href="app.html" class="btn btn-primary btn-lg inline-flex">
+            <i data-lucide="play" class="w-5 h-5"></i>
+            <span>Launch Demo App</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 lg:py-32 bg-slate-50 dark:bg-slate-900" aria-labelledby="faq-title">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+          <h2 id="faq-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
+            Frequently Asked Questions
+          </h2>
+        </div>
+
+        <nav aria-label="FAQ" class="space-y-4">
+          <details class="card group">
+            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Is my financial data private?</h3>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
+              <p>Yes! All data is stored locally in your browser's <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1 rounded">localStorage</code>. Nothing is sent to any server. The app works completely offline once loaded.</p>
+            </div>
+          </details>
+
+          <details class="card group">
+            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Can multiple family members use it?</h3>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
+              <p>Yes! The app includes family mode with multiple members. Each member can have their own transactions, budgets, and goals. Switch between members to see individual or combined views.</p>
+            </div>
+          </details>
+
+          <details class="card group">
+            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">How do I backup my data?</h3>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
+              <p>Go to Settings → Data Management → Export JSON. This downloads a complete backup file. To restore, use Import JSON in the same section.</p>
+            </div>
+          </details>
+
+          <details class="card group">
+            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Does it work on mobile?</h3>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
+              <p>Absolutely! The app is fully responsive with a bottom tab bar on mobile, drawer navigation, and touch-friendly controls. Works great on phones, tablets, and desktop.</p>
+            </div>
+          </details>
+
+          <details class="card group">
+            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">What currencies are supported?</h3>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
+              <p>USD, EUR, GBP, CAD, AUD, JPY, INR and more. Change it in Settings → General → Currency. All amounts format automatically.</p>
+            </div>
+          </details>
+
+          <details class="card group">
+            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Is there a dark mode?</h3>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
+              <p>Yes! Choose Light, Dark, or System Default in Settings. Respects your OS preference automatically.</p>
+            </div>
+          </details>
+</nav>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 lg:py-32 bg-gradient-to-br from-sky-600 via-sky-700 to-emerald-700" aria-labelledby="cta-title">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 id="cta-title" class="text-3xl sm:text-4xl font-black text-white mb-4">
+          Ready to Take Control?
+        </h2>
+        <p class="text-lg text-sky-100 mb-8 max-w-2xl mx-auto">
+          Start tracking your family finances today. No account, no cost, complete privacy.
+        </p>
+        <a href="app.html" class="btn btn-secondary btn-lg inline-flex bg-white text-sky-700 hover:bg-sky-50">
+          <i data-lucide="play" class="w-5 h-5"></i>
+          <span>Launch Free Demo</span>
+        </a>
+        <p class="mt-4 text-sm text-sky-200/80">Opens in new tab • Pre-loaded with demo data</p>
+      </div>
+    </section>
   </main>
 
-  <!-- Mobile Bottom Tab Bar -->
-  <footer class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200">
-    <nav class="flex justify-around py-1.5" aria-label="Primary navigation">
-      <a href="#dashboard" data-view="dashboard" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Dashboard"><i data-lucide="layout-dashboard" class="w-6 h-6"></i><span class="text-xs">Dashboard</span></a>
-      <a href="#transactions" data-view="transactions" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Transactions"><i data-lucide="list" class="w-6 h-6"></i><span class="text-xs">Transactions</span></a>
-      <a href="#budgets" data-view="budgets" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Budgets"><i data-lucide="target" class="w-6 h-6"></i><span class="text-xs">Budgets</span></a>
-      <a href="#goals" data-view="goals" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Goals"><i data-lucide="flag" class="w-6 h-6"></i><span class="text-xs">Goals</span></a>
-      <a href="#settings" data-view="settings" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="More"><i data-lucide="more-horizontal" class="w-6 h-6"></i><span class="text-xs">More</span></a>
-    </nav>
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+            </div>
+            <span class="text-xl font-black text-white">Family Budget</span>
+          </div>
+          <p class="text-sm text-slate-500">Privacy-first family finance tracker. Built with vanilla JS, Tailwind, Chart.js &amp; Lucide.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold text-white mb-3">Product</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="app.html#dashboard" class="hover:text-white transition-colors">Dashboard</a></li>
+            <li><a href="app.html#transactions" class="hover:text-white transition-colors">Transactions</a></li>
+            <li><a href="app.html#budgets" class="hover:text-white transition-colors">Budgets</a></li>
+            <li><a href="app.html#goals" class="hover:text-white transition-colors">Goals</a></li>
+            <li><a href="app.html#insights" class="hover:text-white transition-colors">Insights</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-white mb-3">Resources</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#features" class="hover:text-white transition-colors">Features</a></li>
+            <li><a href="#screenshots" class="hover:text-white transition-colors">Screenshots</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-white mb-3">Legal</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-sm text-slate-500">© 2024 Family Budget Tracker. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" class="text-slate-500 hover:text-white transition-colors" aria-label="GitHub">
+            <i data-lucide="github" class="w-5 h-5"></i>
+          </a>
+          <a href="#" class="text-slate-500 hover:text-white transition-colors" aria-label="Twitter">
+            <i data-lucide="twitter" class="w-5 h-5"></i>
+          </a>
+        </div>
+      </div>
+    </div>
   </footer>
 
-  <!-- Toast Container (injected by Toast.init) -->
-
-  <!-- Main App Module -->
-  <script type="module" src="./app.js"></script>
+  <!-- Initialize Lucide -->
+  <script>
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
 </body>
 </html>
