@@ -3,354 +3,121 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Budget Tracker - Manage Your Household Finances</title>
+  <title>Family Budget Tracker</title>
+  <meta name="description" content="Track your family finances with ease. Budget, save, and achieve your financial goals together.">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Outfit and Work Sans -->
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- Lucide Icons -->
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
-
-  <style>
-    :root {
-      --primary: #0EA5E9;
-      --cta: #F97316;
-      --background: #F0F9FF;
-      --text: #0C4A6E;
-      --card: #FFFFFF;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        transition-duration: 0ms !important;
-        animation-duration: 0ms !important;
-        animation-iteration-count: 1 !important;
-      }
-      .reveal, .reveal-child {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
-      }
-    }
-
-    body {
-      font-family: 'Work Sans', sans-serif;
-      background-color: var(--background);
-      color: var(--text);
-    }
-
-    h1, h2, h3, h4, h5, h6 {
-      font-family: 'Outfit', sans-serif;
-    }
-
-    .bg-primary {
-      background-color: var(--primary);
-    }
-
-    .bg-cta {
-      background-color: var(--cta);
-    }
-
-    .text-primary {
-      color: var(--primary);
-    }
-
-    .text-cta {
-      color: var(--cta);
-    }
-
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-    }
-
-    .padding {
-      padding-left: 1rem;
-      padding-right: 1rem;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .focus-outline-none:focus {
-      outline: none;
-    }
-
-    .focus-ring-2:focus {
-      box-shadow: 0 0 0 2px var(--primary);
-    }
-
-    .focus-ring-offset-2:focus {
-      outline: 2px solid var(--background);
-    }
-
-    /* Scroll Reveal Animations */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: none;
-    }
-
-    .reveal-child {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .reveal.visible .reveal-child {
-      opacity: 1;
-      transform: none;
-    }
-
-    /* Ensure content visible if JS fails to load */
-    .no-js .reveal,
-    .no-js .reveal-child {
-      opacity: 1;
-      transform: none;
-    }
-
-    /* Stagger delay utilities */
-    .delay-0 { transition-delay: 0ms; }
-    .delay-100 { transition-delay: 100ms; }
-    .delay-200 { transition-delay: 200ms; }
-    .delay-300 { transition-delay: 300ms; }
-    .delay-400 { transition-delay: 400ms; }
-    .delay-500 { transition-delay: 500ms; }
-  </style>
+  <!-- Google Fonts: Outfit (headings) + Work Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <a href="#main" class="sr-only focus:not-sr-only">Skip to main content</a>
+  <a href="#main" class="skip-link">Skip to main content</a>
 
-  <main id="main">
-    <!-- Task 2: Hero Section with Device Mockup -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-primary text-white text-center">
-      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-        <h1 class="text-5xl md:text-7xl font-black tracking-tight mb-4">
-          Family Budget Tracker
-        </h1>
-        <p class="text-xl md:text-2xl text-gray-200 mb-8">
-          Simplify your household finances with an intuitive, high-contrast interface designed for clarity.
-        </p>
+  <!-- Desktop Sidebar Navigation -->
+  <nav id="sidebar" class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 bg-white border-r border-slate-200" aria-label="Main navigation">
+    <div class="p-6 border-b border-slate-200">
+      <h1 class="text-xl font-black text-slate-900">Family Budget</h1>
+      <p class="text-xs text-slate-500 mt-1">Tracker</p>
+    </div>
+    <ul class="space-y-1 p-4">
+      <li>
+        <a href="#dashboard" data-view="dashboard" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Dashboard">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 flex-shrink-0"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="#transactions" data-view="transactions" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Transactions">
+          <i data-lucide="list" class="w-5 h-5 flex-shrink-0"></i>
+          <span>Transactions</span>
+        </a>
+      </li>
+      <li>
+        <a href="#budgets" data-view="budgets" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Budgets">
+          <i data-lucide="target" class="w-5 h-5 flex-shrink-0"></i>
+          <span>Budgets</span>
+        </a>
+      </li>
+      <li>
+        <a href="#goals" data-view="goals" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Goals">
+          <i data-lucide="flag" class="w-5 h-5 flex-shrink-0"></i>
+          <span>Goals</span>
+        </a>
+      </li>
+      <li>
+        <a href="#insights" data-view="insights" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Insights">
+          <i data-lucide="bar-chart-2" class="w-5 h-5 flex-shrink-0"></i>
+          <span>Insights</span>
+        </a>
+      </li>
+      <li>
+        <a href="#categories" data-view="categories" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Categories">
+          <i data-lucide="tag" class="w-5 h-5 flex-shrink-0"></i>
+          <span>Categories</span>
+        </a>
+      </li>
+      <li>
+        <a href="#settings" data-view="settings" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors" aria-label="Settings">
+          <i data-lucide="settings" class="w-5 h-5 flex-shrink-0"></i>
+          <span>Settings</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
 
-        <!-- Lead Magnet Form -->
-        <form action="#" method="POST" class="space-y-4">
-          <div>
-            <label for="email" class="sr-only focus:not-sr-only">Email address</label>
-            <input type="email" id="email" placeholder="your@email.com" required class="w-full p-3 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-          </div>
-          <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-lg cursor-pointer transition-colors duration-200">
-            Get My Free Budget Plan
-          </button>
-        </form>
-
-        <!-- Phone Mockup Div -->
-        <div class="rounded-lg shadow-lg bg-white p-6 w-full md:w-1/2" role="img" aria-label="Phone mockup showing app interface">
-          <div class="flex items-center justify-center h-32 md:h-48 bg-sky-500 rounded-xl shadow-md">
-            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
-            </svg>
-          </div>
-        </div>
+  <!-- Main Content Area -->
+  <main id="main" class="min-h-screen bg-slate-50 lg:ml-72">
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white border-b border-slate-200">
+      <div class="flex items-center justify-between p-4">
+        <h1 class="text-xl font-black text-slate-900">Family Budget</h1>
+        <button type="button" id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
       </div>
-    </section>
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav" class="hidden lg:hidden bg-white border-b border-slate-200" aria-label="Mobile navigation">
+        <ul class="grid grid-cols-4 gap-1 p-4">
+          <li><a href="#dashboard" data-view="dashboard" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Dashboard"><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="text-xs">Dashboard</span></a></li>
+          <li><a href="#transactions" data-view="transactions" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Transactions"><i data-lucide="list" class="w-5 h-5"></i><span class="text-xs">Transactions</span></a></li>
+          <li><a href="#budgets" data-view="budgets" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Budgets"><i data-lucide="target" class="w-5 h-5"></i><span class="text-xs">Budgets</span></a></li>
+          <li><a href="#goals" data-view="goals" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Goals"><i data-lucide="flag" class="w-5 h-5"></i><span class="text-xs">Goals</span></a></li>
+          <li><a href="#insights" data-view="insights" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Insights"><i data-lucide="bar-chart-2" class="w-5 h-5"></i><span class="text-xs">Insights</span></a></li>
+          <li><a href="#categories" data-view="categories" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Categories"><i data-lucide="tag" class="w-5 h-5"></i><span class="text-xs">Categories</span></a></li>
+          <li><a href="#settings" data-view="settings" class="nav-link flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Settings"><i data-lucide="settings" class="w-5 h-5"></i><span class="text-xs">Settings</span></a></li>
+        </ul>
+      </nav>
+    </header>
 
-    <!-- Screenshots Carousel -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white reveal">
-      <div class="max-w-7xl mx-auto">
-        <h2 class="text-3xl font-black mb-12 text-center">See it in action</h2>
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="reveal-child rounded-xl overflow-hidden shadow-lg border border-gray-200 group delay-0">
-            <div class="h-64 bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors duration-200">
-              <svg class="w-16 h-16 text-gray-400 group-hover:text-gray-600 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-              </svg>
-            </div>
-            <p class="p-4 text-sm text-gray-600 text-center">Dashboard view with spending insights</p>
-          </div>
-          <div class="reveal-child rounded-xl overflow-hidden shadow-lg border border-gray-200 group delay-100">
-            <div class="h-64 bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors duration-200">
-              <svg class="w-16 h-16 text-gray-400 group-hover:text-gray-600 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-              </svg>
-            </div>
-            <p class="p-4 text-sm text-gray-600 text-center">Shared family goals tracking</p>
-          </div>
-          <div class="reveal-child rounded-xl overflow-hidden shadow-lg border border-gray-200 group delay-200">
-            <div class="h-64 bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors duration-200">
-              <svg class="w-16 h-16 text-gray-400 group-hover:text-gray-600 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
-            </div>
-            <p class="p-4 text-sm text-gray-600 text-center">Secure data encryption status</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Task 3: Features Section with Icons -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white reveal">
-      <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 items-center">
-        <div class="space-y-4">
-          <h2 class="text-3xl font-black mb-4">Key Features</h2>
-          <div class="grid md:grid-cols-3 gap-8">
-            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-0">
-              <i data-lucide="bar-chart-2" class="w-12 h-12 text-sky-500 mb-4"></i>
-              <h3 class="text-xl font-bold mb-2">Budget Insights</h3>
-              <p class="text-gray-600">Track spending patterns across all family members.</p>
-            </div>
-            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-100">
-              <i data-lucide="users" class="w-12 h-12 text-orange-500 mb-4"></i>
-              <h3 class="text-xl font-bold mb-2">Shared Goals</h3>
-              <p class="text-gray-600">Set and track shared financial goals for the whole house.</p>
-            </div>
-            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-200">
-              <i data-lucide="shield" class="w-12 h-12 text-purple-500 mb-4"></i>
-              <h3 class="text-xl font-bold mb-2">Secure Data</h3>
-              <p class="text-gray-600">End-to-end encryption for sensitive budget data.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Task 4: Testimonials & Star Ratings -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-primary text-white reveal">
-      <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 items-center">
-        <div class="space-y-4">
-          <h2 class="text-3xl font-black mb-4">What Our Families Say</h2>
-          <div class="grid md:grid-cols-3 gap-8">
-            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-0">
-              <div class="flex items-center gap-1 text-amber-600 mb-4">
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-              </div>
-              <p class="text-gray-200 mb-4">"This app makes managing our household budget so simple. The real-time insights are a game-changer!"</p>
-              <div class="flex items-center gap-2">
-                <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-gray-700"><i data-lucide="user" class="w-6 h-6"></i></div>
-                <div>
-                  <p class="font-bold">Sarah M.</p>
-                  <p class="text-sm text-gray-500">Family Manager</p>
-                </div>
-              </div>
-            </div>
-            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-100">
-              <div class="flex items-center gap-1 text-amber-600 mb-4">
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-              </div>
-              <p class="text-gray-200 mb-4">"Incredible feature set! The ability to share goals with other families has changed everything."</p>
-              <div class="flex items-center gap-2">
-                <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-gray-700"><i data-lucide="user" class="w-6 h-6"></i></div>
-                <div>
-                  <p class="font-bold">James L.</p>
-                  <p class="text-sm text-gray-500">Parent</p>
-                </div>
-              </div>
-            </div>
-            <div class="reveal-child rounded-lg border p-6 bg-white shadow-sm group delay-200">
-              <div class="flex items-center gap-1 text-amber-600 mb-4">
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-              </div>
-              <p class="text-gray-200 mb-4">"Best budgeting tool I've used. The mobile QR code download is perfect for quick access on the go."</p>
-              <div class="flex items-center gap-2">
-                <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-gray-700"><i data-lucide="user" class="w-6 h-6"></i></div>
-                <div>
-                  <p class="font-bold">Emily K.</p>
-                  <p class="text-sm text-gray-500">Teacher</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Task 5: Final CTA & Download Buttons -->
-    <section class="container py-20 px-4 sm:px-6 lg:px-8 bg-white reveal">
-      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-        <div class="reveal-child space-y-4 delay-0">
-          <h2 class="text-3xl font-black mb-4">Ready to Start?</h2>
-          <p class="text-gray-600 mb-8">Join thousands of families who have taken control of their finances.</p>
-          <form action="#" method="POST" class="space-y-4">
-            <div>
-              <label for="phone" class="sr-only focus:not-sr-only">Phone number</label>
-              <input type="tel" id="phone" placeholder="+1 (555) 123-4567" required class="w-full p-3 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-            </div>
-            <button type="submit" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-lg cursor-pointer transition-colors duration-200">
-              Sign Up Now
-            </button>
-          </form>
-        </div>
-
-        <!-- Sticky Bottom Bar -->
-        <div class="reveal-child fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg p-4 z-50 delay-100">
-          <div class="container mx-auto px-4 flex justify-center gap-4">
-            <button type="button" class="bg-black text-white font-bold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">App Store</button>
-            <button type="button" class="reveal-child bg-black text-white font-bold py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 delay-200">Play Store</button>
-          </div>
-        </div>
-
-        <!-- QR Code Placeholder -->
-        <div class="reveal-child w-24 h-24 bg-white rounded shadow-md delay-200" role="img" aria-label="Scan to download">
-          <div class="text-center text-gray-500">Scan to download</div>
-        </div>
-      </div>
-    </section>
+    <!-- View Container -->
+    <div id="view-container" class="p-4 lg:p-8">
+      <!-- Views rendered here -->
+    </div>
   </main>
 
-  <script>
-    // Remove no-js class immediately
-    document.documentElement.classList.remove('no-js');
+  <!-- Mobile Bottom Tab Bar -->
+  <footer class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200">
+    <nav class="flex justify-around py-1.5" aria-label="Primary navigation">
+      <a href="#dashboard" data-view="dashboard" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Dashboard"><i data-lucide="layout-dashboard" class="w-6 h-6"></i><span class="text-xs">Dashboard</span></a>
+      <a href="#transactions" data-view="transactions" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Transactions"><i data-lucide="list" class="w-6 h-6"></i><span class="text-xs">Transactions</span></a>
+      <a href="#budgets" data-view="budgets" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Budgets"><i data-lucide="target" class="w-6 h-6"></i><span class="text-xs">Budgets</span></a>
+      <a href="#goals" data-view="goals" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Goals"><i data-lucide="flag" class="w-6 h-6"></i><span class="text-xs">Goals</span></a>
+      <a href="#settings" data-view="settings" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="More"><i data-lucide="more-horizontal" class="w-6 h-6"></i><span class="text-xs">More</span></a>
+    </nav>
+  </footer>
 
-    // Intersection Observer for scroll reveals
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReduced) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target); // animate once
-          }
-        });
-      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  <!-- Toast Container (injected by Toast.init) -->
 
-      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-    } else {
-      // Reduced motion: make all reveal elements immediately visible
-      document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
-    }
-
-    // Lucide icons
-    if (typeof lucide !== 'undefined') {
-      lucide.createIcons();
-    }
-  </script>
+  <!-- Main App Module -->
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
