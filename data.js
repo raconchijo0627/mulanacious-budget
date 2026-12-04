@@ -2,7 +2,7 @@
  * Data layer - localStorage CRUD operations and default data seeding
  */
 
-import { fmt, dom } from './utils.js';
+import { fmt, dom, dateUtils } from './utils.js';
 
 const STORAGE_KEY = 'app-family-budget:v1';
 const STORAGE_VERSION = 1;
@@ -44,10 +44,12 @@ const DEFAULT_SETTINGS = {
   language: 'en-US'
 };
 
+// Current date for demo data generation (module-level for both functions)
+const now = new Date();
+
 // Generate realistic demo transactions for the last 3 months
 function generateDemoTransactions() {
   const transactions = [];
-  const now = new Date();
   const members = DEFAULT_MEMBERS;
   const expenseCategories = DEFAULT_CATEGORIES.filter(c => c.type === 'expense');
   const incomeCategories = DEFAULT_CATEGORIES.filter(c => c.type === 'income');
@@ -134,7 +136,7 @@ function generateDemoTransactions() {
   // Two months ago (full)
   addMonthTransactions(-2, 5000, 1.1);
 
-  // Sort by date descending
+// Sort by date descending
   return transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
@@ -179,8 +181,6 @@ const DEFAULT_DATA = {
   transactions: generateDemoTransactions(),
   goals: generateDemoGoals()
 };
-
-const now = new Date();
 
 /**
  * Data module - handles all localStorage operations
@@ -366,7 +366,7 @@ export const Data = {
 
   getTransactionsByMonth(monthKey, monthStart = 1) {
     const data = this.load();
-    return data.transactions.filter(t => fmt.dateUtils.inMonth(t.date, monthKey, monthStart));
+    return data.transactions.filter(t => dateUtils.inMonth(t.date, monthKey, monthStart));
   },
 
   getTransactionsByMember(memberId) {

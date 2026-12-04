@@ -5,6 +5,7 @@
 import { fmt, dom, dateUtils } from '../utils.js';
 import { Modal } from '../components/modal.js';
 import { Toast } from '../components/toast.js';
+import { Data } from '../data.js';
 
 export class GoalsView {
   constructor(app) {

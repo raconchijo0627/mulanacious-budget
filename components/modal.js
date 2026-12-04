@@ -375,6 +375,14 @@ export const Modal = {
     if (focusable) {
       focusable.focus();
     }
+  },
+
+  /**
+   * Initialize modal component (no-op for now, but kept for API consistency)
+   */
+  init() {
+    // Modal doesn't need initialization, but we provide this for API consistency
+    // with Toast and Charts components
   }
 };
 

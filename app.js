@@ -41,6 +41,9 @@ const App = {
   /** DOM elements */
   elements: {},
 
+  /** Data module reference */
+  Data,
+
   /**
    * Initialize the application
    */
@@ -220,9 +223,11 @@ const App = {
    * @private
    */
   _toggleMobileMenu() {
+    if (!this.elements.mobileNav || !this.elements.mobileMenuBtn) return;
     const isOpen = this.elements.mobileNav.classList.toggle('hidden');
     this.elements.mobileMenuBtn.setAttribute('aria-expanded', !isOpen);
-    this.elements.mobileMenuBtn.querySelector('i').dataset.lucide = isOpen ? 'menu' : 'x';
+    const icon = this.elements.mobileMenuBtn.querySelector('i');
+    if (icon) icon.dataset.lucide = isOpen ? 'menu' : 'x';
     if (window.lucide) window.lucide.createIcons();
   },
 
@@ -231,9 +236,11 @@ const App = {
    * @private
    */
   _closeMobileMenu() {
+    if (!this.elements.mobileNav || !this.elements.mobileMenuBtn) return;
     this.elements.mobileNav.classList.add('hidden');
     this.elements.mobileMenuBtn.setAttribute('aria-expanded', 'false');
-    this.elements.mobileMenuBtn.querySelector('i').dataset.lucide = 'menu';
+    const icon = this.elements.mobileMenuBtn.querySelector('i');
+    if (icon) icon.dataset.lucide = 'menu';
     if (window.lucide) window.lucide.createIcons();
   },
 

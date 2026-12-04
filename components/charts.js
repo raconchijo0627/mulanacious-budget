@@ -151,7 +151,7 @@ const defaultOptions = {
  */
 export const Charts = {
   /** Store chart instances by canvas element */
-  _instances: new WeakMap(),
+  _instances: new Map(),
 
   /** Default options */
   defaults: defaultOptions,

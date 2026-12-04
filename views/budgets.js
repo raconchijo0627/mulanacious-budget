@@ -6,6 +6,7 @@ import { fmt, dom } from '../utils.js';
 import { Modal } from '../components/modal.js';
 import { Toast } from '../components/toast.js';
 import { Charts } from '../components/charts.js';
+import { Data } from '../data.js';
 
 export class BudgetsView {
   constructor(app) {

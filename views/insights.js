@@ -4,6 +4,7 @@
 
 import { fmt, dom } from '../utils.js';
 import { Charts } from '../components/charts.js';
+import { Data } from '../data.js';
 
 export class InsightsView {
   constructor(app) {
