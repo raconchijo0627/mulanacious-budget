@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Budget Tracker</title>
-  <meta name="description" content="Track your family finances with ease. Budget, save, and achieve your financial goals together.">
+  <title>Mulanacious Budget</title>
+  <meta name="description" content="Track spending, plan budgets, and reach savings goals together.">
+  <meta name="theme-color" content="#0c4a6e">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,14 +20,14 @@
   <!-- Custom Styles -->
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
+<body class="app-shell">
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <!-- Desktop Sidebar Navigation -->
-  <nav id="sidebar" class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 bg-white border-r border-slate-200" aria-label="Main navigation">
+  <nav id="sidebar" class="hidden lg:block lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 bg-white border-r border-slate-200" aria-label="Main navigation">
     <div class="p-6 border-b border-slate-200">
-      <h1 class="text-xl font-black text-slate-900">Family Budget</h1>
-      <p class="text-xs text-slate-500 mt-1">Tracker</p>
+      <h1 class="text-xl font-black text-slate-900">Mulanacious Budget</h1>
+      <p class="text-xs text-slate-500 mt-1">Plan together, grow together</p>
     </div>
     <ul class="space-y-1 p-4">
       <li>
@@ -77,9 +78,9 @@
   <!-- Main Content Area -->
   <main id="main" class="min-h-screen bg-slate-50 lg:ml-72">
     <!-- Mobile Header -->
-    <header class="lg:hidden sticky top-0 z-40 bg-white border-b border-slate-200">
+    <header id="mobile-header" class="lg:hidden sticky top-0 z-40 bg-white border-b border-slate-200">
       <div class="flex items-center justify-between p-4">
-        <h1 class="text-xl font-black text-slate-900">Family Budget</h1>
+        <h1 class="text-xl font-black text-slate-900">Mulanacious Budget</h1>
         <button type="button" id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
@@ -99,13 +100,14 @@
     </header>
 
     <!-- View Container -->
-    <div id="view-container" class="p-4 lg:p-8">
+    <div id="app-context" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 lg:px-8" aria-label="Account and household controls"></div>
+    <div id="view-container" class="p-4 lg:p-8 app-view-container">
       <!-- Views rendered here -->
     </div>
   </main>
 
   <!-- Mobile Bottom Tab Bar -->
-  <footer class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200">
+  <footer id="mobile-footer" class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200">
     <nav class="flex justify-around py-1.5" aria-label="Primary navigation">
       <a href="#dashboard" data-view="dashboard" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Dashboard"><i data-lucide="layout-dashboard" class="w-6 h-6"></i><span class="text-xs">Dashboard</span></a>
       <a href="#transactions" data-view="transactions" class="tab-item flex flex-col items-center gap-1 px-3 py-2 text-slate-400 hover:text-slate-600" aria-label="Transactions"><i data-lucide="list" class="w-6 h-6"></i><span class="text-xs">Transactions</span></a>

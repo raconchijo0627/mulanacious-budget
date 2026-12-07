@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Budget Tracker — Track Family Finances Together</title>
-  <meta name="description" content="Track your family finances with ease. Budget, save, and achieve your financial goals together. Fully offline, privacy-first, no account required.">
+  <title>Mulanacious Budget — Plan household finances together</title>
+  <meta name="description" content="Track spending, plan budgets, and reach savings goals together.">
+  <meta name="theme-color" content="#0c4a6e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mulanacious Budget">
+  <meta property="og:description" content="Track spending, plan budgets, and reach savings goals together.">
+  <meta name="twitter:card" content="summary">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,9 +22,17 @@
   <!-- Custom Styles -->
   <link rel="stylesheet" href="./styles.css">
   <style>
-    /* Landing page specific styles */
     .hero-gradient {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, #0F172A 100%);
+      background: linear-gradient(135deg, #0369A1 0%, var(--primary-dark) 52%, #0F172A 100%);
+    }
+    .hero-secondary {
+      background: rgb(255 255 255 / 0.1);
+      border: 1px solid rgb(255 255 255 / 0.25);
+      color: white;
+    }
+    .hero-secondary:hover {
+      background: rgb(255 255 255 / 0.18);
+      border-color: rgb(255 255 255 / 0.4);
     }
     .feature-card:hover {
       transform: translateY(-4px);
@@ -42,20 +55,22 @@
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
       <div class="flex items-center justify-between h-16">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">
-            <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H20v14H5.5A2.5 2.5 0 0 1 3 16.5z"></path><path d="M3 8h17"></path><path d="M16 13h4"></path><circle cx="16" cy="13" r=".5" fill="currentColor"></circle>
+            </svg>
           </div>
-          <span class="text-xl font-black text-slate-900 dark:text-slate-100">Family Budget</span>
+          <span class="text-xl font-black text-slate-900 dark:text-slate-100">Mulanacious Budget</span>
         </div>
         <div class="hidden md:flex items-center gap-6">
           <a href="#features" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Features</a>
-          <a href="#screenshots" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Screenshots</a>
+          <a href="#how-it-works" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">How it works</a>
           <a href="#faq" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">FAQ</a>
         </div>
-        <a href="app.html" class="btn btn-primary hidden sm:inline-flex">
-          <i data-lucide="play" class="w-4 h-4"></i>
-          <span>Try Demo</span>
-        </a>
+        <div class="hidden sm:flex items-center gap-2">
+          <a href="app.html?demo=1" class="btn btn-secondary btn-sm">Try Demo</a>
+          <a href="account.html" class="btn btn-primary btn-sm">Log In / Sign Up</a>
+        </div>
       </div>
     </nav>
   </header>
@@ -70,68 +85,63 @@
         <div class="max-w-3xl">
           <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white text-sm font-medium mb-6">
             <i data-lucide="shield-check" class="w-4 h-4"></i>
-            100% Offline • No Account Required • Privacy First
+            Shared budgets for the people who matter
           </span>
           <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
-            Track Family Finances
+            A calmer way to manage
             <br>
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-sky-300">Together</span>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-sky-300">family finances</span>
           </h1>
           <p class="text-lg sm:text-xl text-slate-200/90 mb-8 max-w-2xl leading-relaxed">
-            A beautiful, privacy-first budget tracker built for families. Set budgets, track spending, save for goals, and gain insights — all stored locally in your browser.
+            Track spending, plan budgets, and reach savings goals together.
           </p>
           <div class="flex flex-col sm:flex-row gap-4">
-            <a href="app.html" class="btn btn-primary btn-lg group w-full sm:w-auto justify-center">
-              <i data-lucide="play" class="w-5 h-5"></i>
-              <span>Try Demo Free</span>
+            <a href="app.html?demo=1" class="btn btn-cta btn-lg group w-full sm:w-auto justify-center">
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              <span>Try Demo</span>
               <i data-lucide="arrow-right" class="w-5 h-5 transition-transform group-hover:translate-x-1"></i>
             </a>
-            <a href="#features" class="btn btn-secondary btn-lg w-full sm:w-auto justify-center">
-              <i data-lucide="list" class="w-5 h-5"></i>
-              <span>View Features</span>
+            <a href="account.html" class="btn hero-secondary btn-lg w-full sm:w-auto justify-center">
+              <span>Log In / Sign Up</span>
             </a>
           </div>
-          <p class="mt-6 text-sm text-slate-300/70">No sign-up • No data leaves your device • Works offline</p>
+          <p class="mt-6 text-sm text-slate-300/80">Secure email sign-in <span aria-hidden="true">·</span> Shared across your devices</p>
         </div>
 
-        <!-- Floating preview cards -->
-        <div class="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-10">
+        <!-- Illustrative product preview -->
+        <div class="hidden xl:block absolute right-0 top-1/2 -translate-y-1/2">
           <div class="floating-element animate-float-slow bg-white/5 border border-white/10 rounded-2xl p-6 w-80 backdrop-blur-sm">
+            <p class="text-xs uppercase tracking-widest text-slate-400 mb-4">Household overview</p>
             <div class="flex items-center gap-3 mb-4">
               <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
                 <i data-lucide="trending-up" class="w-5 h-5 text-emerald-400"></i>
               </div>
               <div>
-                <p class="text-xs text-slate-400">Monthly Net</p>
-                <p class="font-bold text-white text-lg">+$1,247</p>
+                <p class="text-xs text-slate-400">Shared household totals</p>
+                <p class="font-bold text-white text-lg">Income · spending · savings</p>
               </div>
             </div>
             <div class="h-24 bg-gradient-to-t from-emerald-500/20 to-transparent rounded-lg"></div>
           </div>
           <div class="floating-element animate-float mt-6 bg-white/5 border border-white/10 rounded-2xl p-6 w-80 backdrop-blur-sm" data-animate-delay="2s">
+            <p class="text-xs uppercase tracking-widest text-slate-400 mb-4">Savings goals</p>
             <div class="flex items-center gap-3 mb-4">
               <div class="w-10 h-10 rounded-lg bg-sky-500/20 flex items-center justify-center">
                 <i data-lucide="flag" class="w-5 h-5 text-sky-400"></i>
               </div>
               <div>
-                <p class="text-xs text-slate-400">Active Goals</p>
-                <p class="font-bold text-white text-lg">3 / 5 Complete</p>
+                <p class="text-xs text-slate-400">Shared with your household</p>
+                <p class="font-bold text-white text-lg">Progress everyone can see</p>
               </div>
             </div>
-            <div class="space-y-2">
-              <div class="flex justify-between text-sm">
-                <span class="text-slate-300">Emergency Fund</span>
-                <span class="text-emerald-400 font-medium">57%</span>
+            <div class="space-y-3 text-sm">
+              <div class="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2">
+                <span class="text-slate-200">Emergency fund</span>
+                <span class="text-emerald-300">Savings goal</span>
               </div>
-              <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-emerald-500 rounded-full bg-opacity-100 w-5/6"></div>
-              </div>
-              <div class="flex justify-between text-sm">
-                <span class="text-slate-300">Family Vacation</span>
-                <span class="text-sky-400 font-medium">44%</span>
-              </div>
-              <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-sky-500 rounded-full bg-opacity-100 w-4/6"></div>
+              <div class="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2">
+                <span class="text-slate-200">Family trip</span>
+                <span class="text-sky-300">Savings goal</span>
               </div>
             </div>
           </div>
@@ -144,10 +154,10 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto mb-16">
           <h2 id="features-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
-            Everything Your Family Needs
+            A clearer view of your household money
           </h2>
           <p class="text-lg text-slate-600 dark:text-slate-400">
-            Built with modern web standards — no frameworks, no build step, just vanilla JavaScript.
+          Track spending, plan budgets, and reach savings goals together.
           </p>
         </div>
 
@@ -155,164 +165,131 @@
           <!-- Feature 1 -->
           <article class="feature-card card p-6 transition-all duration-300">
             <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center mb-4">
-              <i data-lucide="layout-dashboard" class="w-6 h-6 text-sky-600 dark:text-sky-400"></i>
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-sky-700 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+              </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Dashboard</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Real-time overview of income, expenses, net savings, and savings rate with trend charts.</p>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">See this month’s income, spending, and money left at a glance.</p>
           </article>
 
           <!-- Feature 2 -->
           <article class="feature-card card p-6 transition-all duration-300">
             <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-4">
-              <i data-lucide="list" class="w-6 h-6 text-emerald-600 dark:text-emerald-400"></i>
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-emerald-700 dark:text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 7h13l-3-3"></path><path d="m20 7-3 3"></path><path d="M17 17H4l3 3"></path><path d="m4 17 3-3"></path>
+              </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Transactions</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Full CRUD with filters, pagination, categories, and family member tagging.</p>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Add income and expenses, choose who can see them, and find them later.</p>
           </article>
 
           <!-- Feature 3 -->
           <article class="feature-card card p-6 transition-all duration-300">
             <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-4">
-              <i data-lucide="target" class="w-6 h-6 text-amber-600 dark:text-amber-400"></i>
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-amber-700 dark:text-amber-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 3a9 9 0 1 0 10 10H11z"></path><path d="M14 3.5a9 9 0 0 1 6.5 6.5H14z"></path>
+              </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Budgets</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Category budgets with progress bars, visual charts, and overspend alerts.</p>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Set shared or private spending limits and see how much remains.</p>
           </article>
 
           <!-- Feature 4 -->
           <article class="feature-card card p-6 transition-all duration-300">
             <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-4">
-              <i data-lucide="flag" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-violet-700 dark:text-violet-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle><path d="m16 8 4-4"></path>
+              </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Savings Goals</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Progress rings, deadline projections, monthly contribution tracking.</p>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Choose a savings target and follow your progress over time.</p>
           </article>
 
           <!-- Feature 5 -->
           <article class="feature-card card p-6 transition-all duration-300">
             <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center mb-4">
-              <i data-lucide="bar-chart-2" class="w-6 h-6 text-rose-600 dark:text-rose-400"></i>
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-rose-700 dark:text-rose-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"></path><rect x="7" y="11" width="3" height="6" rx="1"></rect><rect x="13" y="7" width="3" height="10" rx="1"></rect><rect x="19" y="4" width="3" height="13" rx="1"></rect>
+              </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Insights</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">4 interactive charts: category breakdown, trends, member comparison, net worth.</p>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">See household totals and compare income and spending over time.</p>
           </article>
 
           <!-- Feature 6 -->
           <article class="feature-card card p-6 transition-all duration-300">
             <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center mb-4">
-              <i data-lucide="tag" class="w-6 h-6 text-indigo-600 dark:text-indigo-400"></i>
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-indigo-700 dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 13 13 20 3 10V4h6z"></path><circle cx="7.5" cy="7.5" r="1"></circle>
+              </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Categories</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Custom icons, colors, drag-to-reorder, budgets per category.</p>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Organize household income and spending with clear categories.</p>
           </article>
 
           <!-- Feature 7 -->
           <article class="feature-card card p-6 transition-all duration-300">
             <div class="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center mb-4">
-              <i data-lucide="users" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-orange-700 dark:text-orange-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1z"></path><path d="M16 5.5a3 3 0 0 1 0 5.8"></path><path d="M18 14a5 5 0 0 1 3 4.5V20h-3"></path>
+              </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Family Sharing</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Multiple members, per-member data, switching, comparison charts.</p>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Invite people to your household and choose Owner, Member, or Viewer access.</p>
           </article>
 
           <!-- Feature 8 -->
           <article class="feature-card card p-6 transition-all duration-300">
             <div class="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center mb-4">
-              <i data-lucide="download" class="w-6 h-6 text-teal-600 dark:text-teal-400"></i>
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-teal-700 dark:text-teal-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path>
+              </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Data Ownership</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Export/import JSON, localStorage only, offline-first, no server.</p>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Download a JSON backup containing only what your profile can access.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Screenshots Section -->
-    <section id="screenshots" class="py-20 lg:py-32 bg-white dark:bg-slate-950" aria-labelledby="screenshots-title">
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-20 lg:py-32 bg-white dark:bg-slate-950" aria-labelledby="how-it-works-title">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto mb-16">
-          <h2 id="screenshots-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
-            See It In Action
+          <h2 id="how-it-works-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
+            Start with the money you have today
           </h2>
           <p class="text-lg text-slate-600 dark:text-slate-400">
-            Clean, responsive interface that works on any device.
+            No bank connection or spreadsheet import needed. Add details as you go.
           </p>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-8">
-          <!-- Screenshot 1 -->
-          <div class="card overflow-hidden">
-            <div class="bg-slate-100 dark:bg-slate-800 p-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700">
-              <div class="w-3 h-3 rounded-full bg-red-400"></div>
-              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
-              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
-              <div class="flex-1"></div>
-              <span class="text-xs text-slate-500 font-mono">app.html#dashboard</span>
-            </div>
-            <div class="p-6 bg-slate-50 dark:bg-slate-900 min-h-[300px] flex items-center justify-center">
-              <div class="text-center">
-                <i data-lucide="layout-dashboard" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4"></i>
-                <p class="text-slate-500 dark:text-slate-400">Dashboard with stats, charts &amp; alerts</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Screenshot 2 -->
-          <div class="card overflow-hidden">
-            <div class="bg-slate-100 dark:bg-slate-800 p-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700">
-              <div class="w-3 h-3 rounded-full bg-red-400"></div>
-              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
-              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
-              <div class="flex-1"></div>
-              <span class="text-xs text-slate-500 font-mono">app.html#insights</span>
-            </div>
-            <div class="p-6 bg-slate-50 dark:bg-slate-900 min-h-[300px] flex items-center justify-center">
-              <div class="text-center">
-                <i data-lucide="bar-chart-2" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4"></i>
-                <p class="text-slate-500 dark:text-slate-400">4 interactive Chart.js visualizations</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Screenshot 3 -->
-          <div class="card overflow-hidden">
-            <div class="bg-slate-100 dark:bg-slate-800 p-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700">
-              <div class="w-3 h-3 rounded-full bg-red-400"></div>
-              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
-              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
-              <div class="flex-1"></div>
-              <span class="text-xs text-slate-500 font-mono">app.html#goals</span>
-            </div>
-            <div class="p-6 bg-slate-50 dark:bg-slate-900 min-h-[300px] flex items-center justify-center">
-              <div class="text-center">
-                <i data-lucide="flag" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4"></i>
-                <p class="text-slate-500 dark:text-slate-400">Progress rings &amp; deadline tracking</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Screenshot 4 -->
-          <div class="card overflow-hidden">
-            <div class="bg-slate-100 dark:bg-slate-800 p-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700">
-              <div class="w-3 h-3 rounded-full bg-red-400"></div>
-              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
-              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
-              <div class="flex-1"></div>
-              <span class="text-xs text-slate-500 font-mono">app.html#settings</span>
-            </div>
-            <div class="p-6 bg-slate-50 dark:bg-slate-900 min-h-[300px] flex items-center justify-center">
-              <div class="text-center">
-                <i data-lucide="settings" class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4"></i>
-                <p class="text-slate-500 dark:text-slate-400">Full settings &amp; data management</p>
-              </div>
-            </div>
-          </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <article class="card p-7">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-sky-100 text-sky-800 font-bold mb-5">01</span>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Add income and spending</h3>
+            <p class="text-slate-600 dark:text-slate-400">Enter an amount, pick a category, and add an optional note or family profile.</p>
+          </article>
+          <article class="card p-7">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-bold mb-5">02</span>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Plan monthly budgets</h3>
+            <p class="text-slate-600 dark:text-slate-400">Choose spending limits that work for your household and check your progress.</p>
+          </article>
+          <article class="card p-7">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-100 text-amber-900 font-bold mb-5">03</span>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Save toward a goal</h3>
+            <p class="text-slate-600 dark:text-slate-400">Set a target for something important and keep track of how far you’ve come.</p>
+          </article>
         </div>
 
         <div class="text-center mt-10">
-          <a href="app.html" class="btn btn-primary btn-lg inline-flex">
-            <i data-lucide="play" class="w-5 h-5"></i>
-            <span>Launch Demo App</span>
+          <a href="app.html?demo=1" class="btn btn-secondary btn-lg inline-flex">
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            <span>Try Demo</span>
+          </a>
+          <a href="account.html" class="btn btn-primary btn-lg inline-flex">
+            <span>Log In / Sign Up</span>
           </a>
         </div>
       </div>
@@ -327,14 +304,14 @@
           </h2>
         </div>
 
-        <nav aria-label="FAQ" class="space-y-4">
+        <div class="space-y-4">
           <details class="card group">
             <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
               <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Is my financial data private?</h3>
               <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Yes! All data is stored locally in your browser's <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1 rounded">localStorage</code>. Nothing is sent to any server. The app works completely offline once loaded.</p>
+              <p>Your account data is stored in the household database and protected by account, profile, and household access checks. You can mark entries and budgets private; those are visible only to the profile that created them. Use a strong password and keep your profile PIN private.</p>
             </div>
           </details>
 
@@ -344,17 +321,17 @@
               <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Yes! The app includes family mode with multiple members. Each member can have their own transactions, budgets, and goals. Switch between members to see individual or combined views.</p>
+              <p>Invite people by email to join your household from their own devices. Choose Owner, Member, or Viewer access. Additional profiles let one login manage a household’s child or shared-use profiles.</p>
             </div>
           </details>
 
           <details class="card group">
             <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">How do I backup my data?</h3>
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">How do I back up my data?</h3>
               <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Go to Settings → Data Management → Export JSON. This downloads a complete backup file. To restore, use Import JSON in the same section.</p>
+              <p>Open Settings and choose Export JSON to download data visible to your current profile. Import JSON adds your permitted entries without replacing other household members’ records.</p>
             </div>
           </details>
 
@@ -364,17 +341,17 @@
               <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Absolutely! The app is fully responsive with a bottom tab bar on mobile, drawer navigation, and touch-friendly controls. Works great on phones, tablets, and desktop.</p>
+              <p>Yes. The layout adapts to phones, tablets, and desktop screens, with touch-friendly navigation on smaller devices.</p>
             </div>
           </details>
 
           <details class="card group">
             <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">What currencies are supported?</h3>
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Which currency and timezone does it use?</h3>
               <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>USD, EUR, GBP, CAD, AUD, JPY, INR and more. Change it in Settings → General → Currency. All amounts format automatically.</p>
+              <p>Budgets display in Philippine Peso (₱) and use Asia/Manila time for dates.</p>
             </div>
           </details>
 
@@ -384,10 +361,10 @@
               <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Yes! Choose Light, Dark, or System Default in Settings. Respects your OS preference automatically.</p>
+              <p>Yes. Choose Light, Dark, or System Default in Settings.</p>
             </div>
           </details>
-</nav>
+        </div>
       </div>
     </section>
 
@@ -395,16 +372,18 @@
     <section class="py-20 lg:py-32 bg-gradient-to-br from-sky-600 via-sky-700 to-emerald-700" aria-labelledby="cta-title">
       <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2 id="cta-title" class="text-3xl sm:text-4xl font-black text-white mb-4">
-          Ready to Take Control?
+        Bring your household budget together
         </h2>
         <p class="text-lg text-sky-100 mb-8 max-w-2xl mx-auto">
-          Start tracking your family finances today. No account, no cost, complete privacy.
+          Try the demo, or create an account to invite your household and keep budgets in sync across devices.
         </p>
-        <a href="app.html" class="btn btn-secondary btn-lg inline-flex bg-white text-sky-700 hover:bg-sky-50">
-          <i data-lucide="play" class="w-5 h-5"></i>
-          <span>Launch Free Demo</span>
+        <a href="app.html?demo=1" class="btn btn-secondary btn-lg inline-flex bg-white text-sky-700 hover:bg-sky-50">
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          <span>Try Demo</span>
         </a>
-        <p class="mt-4 text-sm text-sky-200/80">Opens in new tab • Pre-loaded with demo data</p>
+        <a href="account.html" class="btn btn-primary btn-lg inline-flex ml-2">
+          <span>Log In / Sign Up</span>
+        </a>
       </div>
     </section>
   </main>
@@ -416,11 +395,13 @@
         <div>
           <div class="flex items-center gap-2 mb-4">
             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">
-              <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+              <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H20v14H5.5A2.5 2.5 0 0 1 3 16.5z"></path><path d="M3 8h17"></path><path d="M16 13h4"></path><circle cx="16" cy="13" r=".5" fill="currentColor"></circle>
+              </svg>
             </div>
-            <span class="text-xl font-black text-white">Family Budget</span>
+            <span class="text-xl font-black text-white">Mulanacious Budget</span>
           </div>
-          <p class="text-sm text-slate-500">Privacy-first family finance tracker. Built with vanilla JS, Tailwind, Chart.js &amp; Lucide.</p>
+          <p class="text-sm text-slate-500">Track spending, plan budgets, and reach savings goals together.</p>
         </div>
         <div>
           <h4 class="font-semibold text-white mb-3">Product</h4>
@@ -436,28 +417,21 @@
           <h4 class="font-semibold text-white mb-3">Resources</h4>
           <ul class="space-y-2 text-sm">
             <li><a href="#features" class="hover:text-white transition-colors">Features</a></li>
-            <li><a href="#screenshots" class="hover:text-white transition-colors">Screenshots</a></li>
+            <li><a href="#how-it-works" class="hover:text-white transition-colors">How it works</a></li>
             <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="font-semibold text-white mb-3">Legal</h4>
+          <h4 class="font-semibold text-white mb-3">Your data</h4>
           <ul class="space-y-2 text-sm">
-            <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">Privacy and backups</a></li>
+            <li><a href="app.html#settings" class="hover:text-white transition-colors">Export your data</a></li>
           </ul>
         </div>
       </div>
       <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-        <p class="text-sm text-slate-500">© 2024 Family Budget Tracker. All rights reserved.</p>
-        <div class="flex items-center gap-6">
-          <a href="#" class="text-slate-500 hover:text-white transition-colors" aria-label="GitHub">
-            <i data-lucide="github" class="w-5 h-5"></i>
-          </a>
-          <a href="#" class="text-slate-500 hover:text-white transition-colors" aria-label="Twitter">
-            <i data-lucide="twitter" class="w-5 h-5"></i>
-          </a>
-        </div>
+        <p class="text-sm text-slate-500">© <span id="current-year"></span> Mulanacious Budget</p>
+        <a href="#main" class="text-sm text-slate-500 hover:text-white transition-colors">Back to top ↑</a>
       </div>
     </div>
   </footer>
@@ -467,6 +441,7 @@
     if (window.lucide) {
       window.lucide.createIcons();
     }
+    document.getElementById('current-year').textContent = new Date().getFullYear();
   </script>
 </body>
 </html>

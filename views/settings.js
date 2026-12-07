@@ -6,6 +6,11 @@ import { fmt, dom } from '../utils.js';
 import { Modal } from '../components/modal.js';
 import { Toast } from '../components/toast.js';
 import { Data } from '../data.js';
+import { apiRequest } from '../api-client.js';
+
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character]);
 
 export class SettingsView {
   constructor(app) {
@@ -33,13 +38,62 @@ export class SettingsView {
    */
   _getHTML(settings, members, storageInfo) {
     const primaryMember = members.find(m => m.isPrimary);
+    const hasData = members.length > 0; // Settings always has some data (at least the primary member)
+    const accountMode = Data.mode === 'account';
+    const canManageProfiles = accountMode && this.app.currentProfile?.isMain;
+    const currentRole = this.app.currentRole;
+    const familyMembersSection = accountMode ? '' : `
+      <section class="settings-section" aria-labelledby="members-title">
+        <div class="settings-section-header flex items-center justify-between">
+          <h2 id="members-title" class="settings-section-title">Family Members</h2>
+          <button class="btn btn-primary btn-sm" data-action="add-member">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            Add Member
+          </button>
+        </div>
+        <div class="settings-section-body">
+          <div class="space-y-4" id="members-list">
+            ${members.map(member => this._renderMemberRow(member, members.length)).join('')}
+          </div>
+          <p class="text-sm text-slate-500 mt-4">Primary member (you) cannot be removed. Other members can be removed if they have no transactions or goals.</p>
+        </div>
+      </section>
+    `;
 
     return `
       <div class="space-y-6 max-w-3xl" data-view="settings">
+        <!-- Empty State - Show when no members yet -->
+        ${!members.length > 0 ? `
+          <div class="empty-state h-full flex items-center justify-center p-12" data-empty-state="settings">
+            <div class="text-center space-y-6">
+              <div class="w-24 h-24 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                <i data-lucide="user-plus" class="w-12 h-12 text-primary"></i>
+              </div>
+              <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">Settings</h2>
+                <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto">No family members configured. Add your primary member and others to get started.</p>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                <button class="btn btn-primary btn-lg" data-action="add-member" data-tour="add-member" title="Add Family Member (shortcut: A)">
+                  <i data-lucide="user-plus" class="w-5 h-5"></i>
+                  <span>Add Member</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" data-action="prev-month" title="Go to Settings">
+                  <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                  <span>Settings</span>
+                </button>
+              </div>
+              <div class="text-xs text-slate-400 space-y-1 pt-4 border-t border-slate-200 w-full max-w-md">
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">A</kbd> Add Member &nbsp; <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">?</kbd> Press for guided tour</p>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
         <!-- Header -->
         <div>
           <h1 class="text-2xl font-black text-slate-900 dark:text-slate-100">Settings</h1>
-          <p class="text-slate-500 dark:text-slate-400 mt-1">Manage your preferences, family members, and data</p>
+          <p class="text-slate-500 dark:text-slate-400 mt-1">Manage your preferences, profiles, and household data</p>
         </div>
 
         <!-- General Settings -->
@@ -54,7 +108,7 @@ export class SettingsView {
                 <p class="setting-description">Default currency for all amounts</p>
               </div>
               <div class="setting-control">
-                <select id="setting-currency" class="form-select w-48" aria-label="Currency">
+                <select id="setting-currency" class="form-select w-48" aria-label="Currency" ${accountMode && currentRole !== 'Owner' ? 'disabled' : ''}>
                   <option value="USD" ${settings.currency === 'USD' ? 'selected' : ''}>USD ($)</option>
                   <option value="EUR" ${settings.currency === 'EUR' ? 'selected' : ''}>EUR (€)</option>
                   <option value="GBP" ${settings.currency === 'GBP' ? 'selected' : ''}>GBP (£)</option>
@@ -62,6 +116,7 @@ export class SettingsView {
                   <option value="AUD" ${settings.currency === 'AUD' ? 'selected' : ''}>AUD ($)</option>
                   <option value="JPY" ${settings.currency === 'JPY' ? 'selected' : ''}>JPY (¥)</option>
                   <option value="INR" ${settings.currency === 'INR' ? 'selected' : ''}>INR (₹)</option>
+                  <option value="PHP" ${settings.currency === 'PHP' ? 'selected' : ''}>PHP (₱)</option>
                 </select>
               </div>
             </div>
@@ -72,7 +127,7 @@ export class SettingsView {
                 <p class="setting-description">Day of month when budget period begins</p>
               </div>
               <div class="setting-control">
-                <select id="setting-month-start" class="form-select w-32" aria-label="Month start day">
+                <select id="setting-month-start" class="form-select w-32" aria-label="Month start day" ${accountMode && currentRole !== 'Owner' ? 'disabled' : ''}>
                   ${Array.from({ length: 28 }, (_, i) => i + 1).map(day => `
                     <option value="${day}" ${settings.monthStart === day ? 'selected' : ''}>${day}${this._getOrdinalSuffix(day)}</option>
                   `).join('')}
@@ -86,7 +141,7 @@ export class SettingsView {
                 <p class="setting-description">Color scheme for the application</p>
               </div>
               <div class="setting-control">
-                <select id="setting-theme" class="form-select w-48" aria-label="Theme">
+                <select id="setting-theme" class="form-select w-48" aria-label="Theme" ${accountMode && currentRole !== 'Owner' ? 'disabled' : ''}>
                   <option value="system" ${settings.theme === 'system' ? 'selected' : ''}>System Default</option>
                   <option value="light" ${settings.theme === 'light' ? 'selected' : ''}>Light</option>
                   <option value="dark" ${settings.theme === 'dark' ? 'selected' : ''}>Dark</option>
@@ -100,29 +155,109 @@ export class SettingsView {
                 <p class="setting-description">Enable multi-member tracking and sharing</p>
               </div>
               <div class="setting-control">
-                <button type="button" class="toggle ${settings.familyMode ? 'checked' : ''}" id="setting-family-mode" role="switch" aria-checked="${settings.familyMode}" aria-label="Family mode">
+                <button type="button" class="toggle ${settings.familyMode ? 'checked' : ''}" id="setting-family-mode" role="switch" aria-checked="${settings.familyMode}" aria-label="Family mode" data-tour="family-mode" ${accountMode && currentRole !== 'Owner' ? 'disabled' : ''}>
                 </button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Family Members -->
-        <section class="settings-section" aria-labelledby="members-title">
-          <div class="settings-section-header flex items-center justify-between">
-            <h2 id="members-title" class="settings-section-title">Family Members</h2>
-            <button class="btn btn-primary btn-sm" data-action="add-member">
-              <i data-lucide="user-plus" class="w-4 h-4"></i>
-              Add Member
-            </button>
-          </div>
-          <div class="settings-section-body">
-            <div class="space-y-4" id="members-list">
-              ${members.map(member => this._renderMemberRow(member, members.length)).join('')}
+        ${accountMode ? `
+          <section class="settings-section" aria-labelledby="account-profiles-title">
+            <div class="settings-section-header">
+              <h2 id="account-profiles-title" class="settings-section-title">Budgeting profiles</h2>
             </div>
-            <p class="text-sm text-slate-500 mt-4">Primary member (you) cannot be removed. Other members can be removed if they have no transactions or goals.</p>
-          </div>
-        </section>
+            <div class="settings-section-body space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${this.app.profiles.map(profile => `
+                  <div class="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+                    <span class="w-10 h-10 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold">${escapeHTML(profile.name.trim().charAt(0).toUpperCase())}</span>
+                    <div><p class="font-semibold">${escapeHTML(profile.name)}</p><p class="text-xs text-slate-500">${profile.isMain ? 'Main profile' : 'Family profile'}</p></div>
+                  </div>
+                `).join('')}
+              </div>
+              ${canManageProfiles ? `
+                <form id="create-profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 dark:border-slate-700 pt-5">
+                  <div><label class="form-label" for="new-profile-name">Profile name</label><input id="new-profile-name" name="name" class="form-input" maxlength="80" required></div>
+                  <div><label class="form-label" for="new-profile-role">Access in this household</label>
+                    <select id="new-profile-role" name="role" class="form-select">
+                      ${currentRole !== 'Viewer' ? '<option value="Member">Member — can add own entries</option>' : ''}
+                      <option value="Viewer">Viewer — view only</option>
+                    </select>
+                  </div>
+                  <div><label class="form-label" for="new-profile-pin">4-digit profile PIN</label><input id="new-profile-pin" name="pin" type="password" class="form-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div>
+                  <div class="flex items-end"><button class="btn btn-primary w-full" type="submit">Add profile</button></div>
+                </form>
+                <form id="change-profile-pin-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-200 dark:border-slate-700 pt-5">
+                  <div><label class="form-label" for="pin-profile-id">Profile</label><select id="pin-profile-id" name="profileId" class="form-select">${this.app.profiles.map(profile => `<option value="${escapeHTML(profile.id)}">${escapeHTML(profile.name)}</option>`).join('')}</select></div>
+                  <div><label class="form-label" for="replacement-pin">New PIN</label><input id="replacement-pin" name="pin" type="password" class="form-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div>
+                  <div><label class="form-label" for="pin-account-password">Account password</label><input id="pin-account-password" name="password" type="password" class="form-input" autocomplete="current-password" required></div>
+                  <div class="sm:col-span-3"><button class="btn btn-secondary" type="submit">Update profile PIN</button></div>
+                </form>
+              ` : '<p class="text-sm text-slate-500">Only the main profile can add profiles or update profile PINs.</p>'}
+            </div>
+          </section>
+          <section class="settings-section" aria-labelledby="household-sharing-title">
+            <div class="settings-section-header"><h2 id="household-sharing-title" class="settings-section-title">Household sharing</h2></div>
+            <div class="settings-section-body space-y-5">
+              <form id="create-household-form" class="flex flex-col sm:flex-row gap-3">
+                <div class="flex-1"><label class="form-label" for="new-household-name">Create another household</label><input id="new-household-name" name="name" class="form-input" maxlength="100" placeholder="e.g. Shared apartment" required></div>
+                <button class="btn btn-secondary sm:self-end" type="submit">Create household</button>
+              </form>
+              ${currentRole === 'Owner' ? `
+                <form id="invite-household-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-200 dark:border-slate-700 pt-5">
+                  <div class="sm:col-span-2"><label class="form-label" for="invite-email">Invite by email or shareable link</label><input id="invite-email" name="email" type="email" class="form-input" required></div>
+                  <div><label class="form-label" for="invite-role">Role</label><select id="invite-role" name="role" class="form-select"><option value="Member">Member</option><option value="Viewer">Viewer</option></select></div>
+                  <div class="sm:col-span-3"><button class="btn btn-primary" type="submit">Send invitation</button></div>
+                </form>
+                <div id="invite-link-area" class="hidden border-t border-slate-200 dark:border-slate-700 pt-4 space-y-2">
+                  <label class="form-label" for="invite-link">Share this link only with the invited email address</label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="invite-link" class="form-input min-w-0" type="url" readonly aria-label="Household invitation link">
+                    <button type="button" class="btn btn-secondary" data-action="copy-invite-link">Copy link</button>
+                  </div>
+                  <p class="text-xs text-slate-500">The link works once, expires in 7 days, and can only be accepted by the email address above.</p>
+                </div>
+                <div class="border-t border-slate-200 dark:border-slate-700 pt-5 space-y-3">
+                  <h3 class="font-semibold">Household members</h3>
+                  ${this.app.householdMembers.map(member => `
+                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 dark:bg-slate-900 p-3" data-user-id="${escapeHTML(member.userId)}">
+                      <div><p class="font-medium">${escapeHTML(member.name || member.email)}</p><p class="text-xs text-slate-500">${escapeHTML(member.email)}</p></div>
+                      <div class="flex items-center gap-2">
+                        <select class="form-select member-role" aria-label="Role for ${escapeHTML(member.email)}" data-user-id="${escapeHTML(member.userId)}" ${member.role === 'Owner' && this.app.householdMembers.filter(item => item.role === 'Owner').length === 1 ? 'disabled' : ''}>
+                          ${['Owner', 'Member', 'Viewer'].map(role => `<option value="${role}" ${role === member.role ? 'selected' : ''}>${role}</option>`).join('')}
+                        </select>
+                        ${member.role !== 'Owner' ? `<button type="button" class="btn btn-ghost btn-sm text-red-500 remove-household-member" data-user-id="${escapeHTML(member.userId)}">Remove</button>` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+                ${this.app.pendingInvites.length ? `
+                  <div class="border-t border-slate-200 dark:border-slate-700 pt-5 space-y-3">
+                    <h3 class="font-semibold">Pending invitations</h3>
+                    ${this.app.pendingInvites.map(invite => `
+                      <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 dark:bg-slate-900 p-3">
+                        <p class="text-sm">${escapeHTML(invite.email)} · ${escapeHTML(invite.role)}</p>
+                        <button type="button" class="btn btn-ghost btn-sm text-red-500 cancel-household-invite" data-invite-id="${escapeHTML(invite.inviteId)}">Cancel invitation</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              ` : '<p class="text-sm text-slate-500 border-t border-slate-200 dark:border-slate-700 pt-5">Only the household owner can invite people.</p>'}
+              <p id="household-feedback" class="text-sm" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+          <section class="settings-section" aria-labelledby="account-security-title">
+            <div class="settings-section-header"><h2 id="account-security-title" class="settings-section-title">Account security</h2></div>
+            <div class="settings-section-body flex flex-wrap items-center justify-between gap-3">
+              <p class="text-sm text-slate-500">Sign out this account from every device, including this one.</p>
+              <button type="button" class="btn btn-danger" data-action="logout-all">Log out of all devices</button>
+            </div>
+          </section>
+        ` : ''}
+
+        <!-- Family Members -->
+        ${familyMembersSection}
 
         <!-- Data Management -->
         <section class="settings-section" aria-labelledby="data-title">
@@ -132,20 +267,19 @@ export class SettingsView {
           <div class="settings-section-body space-y-6">
             <div class="setting-row">
               <div class="setting-info">
-                <p class="setting-label">Storage Usage</p>
-                <p class="setting-description">${fmt.number(storageInfo.used)} KB of ~${fmt.number(storageInfo.quota / 1024)} KB (${storageInfo.percent}% used)</p>
+                <p class="setting-label">${accountMode ? 'Data sync' : 'Demo data'}</p>
+                <p class="setting-description">${accountMode ? 'Your account data is securely synchronized through your household database.' : 'Demo changes stay in memory and reset when you leave demo mode.'}</p>
+                ${storageInfo.percent >= 80 ? '<p class="text-xs text-red-500 mt-1">Consider exporting and clearing old data</p>' : ''}
               </div>
               <div class="setting-control">
-                <div class="progress-bar w-48" style="height: 6px;" role="progressbar" aria-valuenow="${storageInfo.percent}" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-fill ${storageInfo.percent >= 80 ? 'red' : storageInfo.percent >= 60 ? 'amber' : 'green'}" style="width: ${storageInfo.percent}%"></div>
-                </div>
+                ${accountMode ? '<span class="badge badge-income">Cloud synced</span>' : '<span class="badge">Temporary</span>'}
               </div>
             </div>
 
             <div class="setting-row">
               <div class="setting-info">
                 <p class="setting-label">Export Data</p>
-                <p class="setting-description">Download all data as JSON file</p>
+                <p class="setting-description">Download the data visible to your current profile</p>
               </div>
               <div class="setting-control">
                 <button class="btn btn-secondary" data-action="export-data">
@@ -158,7 +292,7 @@ export class SettingsView {
             <div class="setting-row">
               <div class="setting-info">
                 <p class="setting-label">Import Data</p>
-                <p class="setting-description">Restore data from JSON file (overwrites current data)</p>
+                <p class="setting-description">Merge entries from a validated JSON backup. Existing entries are not overwritten.</p>
               </div>
               <div class="setting-control">
                 <label class="btn btn-secondary cursor-pointer">
@@ -169,7 +303,7 @@ export class SettingsView {
               </div>
             </div>
 
-            <div class="setting-row">
+            ${Data.mode === 'demo' ? `<div class="setting-row">
               <div class="setting-info">
                 <p class="setting-label">Reset Demo Data</p>
                 <p class="setting-description">Restore original demo data (keeps your settings)</p>
@@ -180,12 +314,25 @@ export class SettingsView {
                   Reset Demo Data
                 </button>
               </div>
-            </div>
+            </div>` : ''}
+
+            ${!accountMode || currentRole === 'Owner' ? `<div class="setting-row">
+              <div class="setting-info">
+                <p class="setting-label">Restart Onboarding</p>
+                <p class="setting-description">Show the welcome and setup flow again</p>
+              </div>
+              <div class="setting-control">
+                <button class="btn btn-secondary" data-action="restart-onboarding">
+                  <i data-lucide="help-circle" class="w-4 h-4"></i>
+                  Restart Tour
+                </button>
+              </div>
+            </div>` : ''}
           </div>
         </section>
 
         <!-- Danger Zone -->
-        <section class="settings-section danger-zone" aria-labelledby="danger-title">
+        ${Data.mode === 'local' ? `<section class="settings-section danger-zone" aria-labelledby="danger-title">
           <div class="settings-section-header">
             <h2 id="danger-title" class="settings-section-title">Danger Zone</h2>
           </div>
@@ -203,7 +350,7 @@ export class SettingsView {
               </div>
             </div>
           </div>
-        </section>
+        </section>` : ''}
 
         <!-- App Info -->
         <section class="settings-section" aria-labelledby="about-title">
@@ -212,9 +359,8 @@ export class SettingsView {
           </div>
           <div class="settings-section-body">
             <div class="space-y-3 text-sm text-slate-600 dark:text-slate-400">
-              <p><strong>Family Budget Tracker</strong> v1.0.0</p>
-              <p>A privacy-first, offline-capable budget tracker built with vanilla JavaScript.</p>
-              <p>Data stored locally in your browser using localStorage.</p>
+              <p><strong>Mulanacious Budget</strong></p>
+              <p>Track spending, plan budgets, and reach savings goals together.</p>
               <p class="pt-3 border-t border-slate-200">
                 Built with: Tailwind CSS, Chart.js, Lucide Icons
               </p>
@@ -250,20 +396,20 @@ export class SettingsView {
     return `
       <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg" data-member-id="${member.id}">
         <div class="flex items-center gap-4">
-          <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold" style="background: ${member.color};">
-            ${member.name.charAt(0).toUpperCase()}
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold" style="background: ${escapeHTML(member.color)};">
+            ${escapeHTML(member.name.charAt(0).toUpperCase())}
           </div>
           <div>
-            <p class="font-medium text-slate-900 dark:text-slate-100">${member.name} ${isPrimary ? '<span class="badge badge-income ml-2">Primary</span>' : ''}</p>
+            <p class="font-medium text-slate-900 dark:text-slate-100">${escapeHTML(member.name)} ${isPrimary ? '<span class="badge badge-income ml-2">Primary</span>' : ''}</p>
             <p class="text-sm text-slate-500">${isPrimary ? 'Your account' : 'Family member'}</p>
           </div>
         </div>
         <div class="flex items-center gap-3">
           ${!isPrimary ? `
-            <button class="btn btn-ghost btn-icon btn-sm" data-action="edit-member" data-member-id="${member.id}" aria-label="Edit ${member.name}">
+            <button class="btn btn-ghost btn-icon btn-sm" data-action="edit-member" data-member-id="${escapeHTML(member.id)}" aria-label="Edit ${escapeHTML(member.name)}">
               <i data-lucide="edit-2" class="w-4 h-4"></i>
             </button>
-            <button class="btn btn-ghost btn-icon btn-sm text-red-500 hover:bg-red-50" data-action="delete-member" data-member-id="${member.id}" aria-label="Delete ${member.name}">
+            <button class="btn btn-ghost btn-icon btn-sm text-red-500 hover:bg-red-50" data-action="delete-member" data-member-id="${escapeHTML(member.id)}" aria-label="Delete ${escapeHTML(member.name)}">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           ` : `
@@ -279,33 +425,218 @@ export class SettingsView {
    * @private
    */
   _bindEvents(container) {
+    const showHouseholdFeedback = (text, isError = false) => {
+      const feedback = container.querySelector('#household-feedback');
+      if (!feedback) return;
+      feedback.textContent = text;
+      feedback.className = `text-sm ${isError ? 'text-red-500' : 'text-emerald-500'}`;
+    };
+    const saveSetting = async (updates, message) => {
+      try {
+        await Data.updateSettings(updates);
+        Toast.success(message);
+        this.app._applyTheme();
+        this.app.currentView?.refresh?.();
+      } catch (error) {
+        Toast.error(error.message || 'Could not save setting.');
+        this.app._initViews();
+        this.app._onRouteChange('settings');
+      }
+    };
+
+    container.querySelector('#create-household-form')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('[type="submit"]');
+      button.disabled = true;
+      try {
+        await apiRequest('households', { method: 'POST', body: Object.fromEntries(new FormData(form)) });
+        location.reload();
+      } catch (error) {
+        showHouseholdFeedback(error.message || 'Could not create household.', true);
+        button.disabled = false;
+      }
+    });
+
+    container.querySelector('#invite-household-form')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('[type="submit"]');
+      button.disabled = true;
+      try {
+        const { inviteUrl } = await apiRequest('households/invites', {
+          method: 'POST',
+          body: Object.fromEntries(new FormData(form))
+        });
+        const inviteLink = container.querySelector('#invite-link');
+        inviteLink.value = inviteUrl;
+        container.querySelector('#invite-link-area').classList.remove('hidden');
+        form.reset();
+        showHouseholdFeedback('Invitation sent. You can also share the link above with that same email address.');
+      } catch (error) {
+        showHouseholdFeedback(error.message || 'Could not send invitation.', true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    container.querySelector('[data-action="copy-invite-link"]')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(container.querySelector('#invite-link').value);
+        showHouseholdFeedback('Invitation link copied. Only the invited email can accept it.');
+      } catch {
+        showHouseholdFeedback('Could not copy the link. Select the link above and copy it manually.', true);
+      }
+    });
+
+    container.querySelector('#create-profile-form')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('[type="submit"]');
+      button.disabled = true;
+      try {
+        const { profile } = await apiRequest('profiles', {
+          method: 'POST',
+          body: Object.fromEntries(new FormData(form))
+        });
+        this.app.profiles.push(profile);
+        Toast.success('Profile added');
+        this.app._initViews();
+        this.app._onRouteChange('settings');
+      } catch (error) {
+        Toast.error(error.message || 'Could not add profile.');
+        button.disabled = false;
+      }
+    });
+
+    container.querySelector('#change-profile-pin-form')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('[type="submit"]');
+      button.disabled = true;
+      try {
+        await apiRequest('profiles/pin', {
+          method: 'POST',
+          body: { ...Object.fromEntries(new FormData(form)), action: 'reset' }
+        });
+        form.reset();
+        Toast.success('Profile PIN updated');
+      } catch (error) {
+        Toast.error(error.message || 'Could not update profile PIN.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    const refreshAccountSettings = async () => {
+      await this.app._loadAccountControls();
+      this.app._initViews();
+      this.app._onRouteChange('settings');
+    };
+
+    container.querySelectorAll('.member-role').forEach(select => {
+      select.addEventListener('change', async event => {
+        const control = event.currentTarget;
+        const oldRole = control.dataset.previousRole || [...control.options].find(option => option.defaultSelected)?.value;
+        control.disabled = true;
+        try {
+          await apiRequest('households/members/role', {
+            method: 'POST',
+            body: { userId: control.dataset.userId, role: control.value }
+          });
+          await refreshAccountSettings();
+          Toast.success('Household role updated');
+        } catch (error) {
+          Toast.error(error.message || 'Could not update household role.');
+          control.value = oldRole || 'Member';
+          control.disabled = false;
+        }
+      });
+    });
+
+    container.querySelectorAll('.remove-household-member').forEach(button => {
+      button.addEventListener('click', async event => {
+        const control = event.currentTarget;
+        const confirmed = await Modal.confirm(
+          'This person will immediately lose access to this household. Their past shared entries will remain.',
+          { title: 'Remove household member', confirmText: 'Remove access', type: 'danger' }
+        );
+        if (!confirmed) return;
+        control.disabled = true;
+        try {
+          await apiRequest('households/members/remove', {
+            method: 'POST',
+            body: { userId: control.dataset.userId }
+          });
+          await refreshAccountSettings();
+          Toast.success('Household access removed');
+        } catch (error) {
+          Toast.error(error.message || 'Could not remove household access.');
+          control.disabled = false;
+        }
+      });
+    });
+
+    container.querySelectorAll('.cancel-household-invite').forEach(button => {
+      button.addEventListener('click', async event => {
+        const control = event.currentTarget;
+        control.disabled = true;
+        try {
+          await apiRequest('households/invites/cancel', {
+            method: 'POST',
+            body: { inviteId: control.dataset.inviteId }
+          });
+          await refreshAccountSettings();
+          Toast.success('Invitation cancelled');
+        } catch (error) {
+          Toast.error(error.message || 'Could not cancel invitation.');
+          control.disabled = false;
+        }
+      });
+    });
+
+    container.querySelector('[data-action="logout-all"]')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const confirmed = await Modal.confirm(
+        'This will sign you out from all devices and remove all trusted-device approvals.',
+        { title: 'Log out everywhere', confirmText: 'Log out everywhere', type: 'warning' }
+      );
+      if (!confirmed) return;
+      button.disabled = true;
+      try {
+        await apiRequest('auth/logout-all', { method: 'POST', body: {} });
+        location.replace('account.html');
+      } catch (error) {
+        Toast.error(error.message || 'Could not log out from all devices.');
+        button.disabled = false;
+      }
+    });
+
     // General settings
-    container.querySelector('#setting-currency')?.addEventListener('change', (e) => {
-      Data.updateSettings({ currency: e.target.value });
-      Toast.success('Currency updated');
-      this.app._applyTheme();
-      this.app.currentView?.refresh?.();
+    container.querySelector('#setting-currency')?.addEventListener('change', async (e) => {
+      e.currentTarget.disabled = true;
+      await saveSetting({ currency: e.currentTarget.value }, 'Currency updated');
+      e.currentTarget.disabled = false;
     });
 
-    container.querySelector('#setting-month-start')?.addEventListener('change', (e) => {
-      Data.updateSettings({ monthStart: parseInt(e.target.value) });
-      Toast.success('Month start updated');
-      this.app.currentView?.refresh?.();
+    container.querySelector('#setting-month-start')?.addEventListener('change', async (e) => {
+      e.currentTarget.disabled = true;
+      await saveSetting({ monthStart: parseInt(e.currentTarget.value) }, 'Month start updated');
+      e.currentTarget.disabled = false;
     });
 
-    container.querySelector('#setting-theme')?.addEventListener('change', (e) => {
-      Data.updateSettings({ theme: e.target.value });
-      this.app._applyTheme();
-      Toast.success('Theme updated');
+    container.querySelector('#setting-theme')?.addEventListener('change', async (e) => {
+      e.currentTarget.disabled = true;
+      await saveSetting({ theme: e.currentTarget.value }, 'Theme updated');
+      e.currentTarget.disabled = false;
     });
 
-    container.querySelector('#setting-family-mode')?.addEventListener('click', (e) => {
+    container.querySelector('#setting-family-mode')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
+      btn.disabled = true;
       const newValue = !btn.classList.contains('checked');
-      btn.classList.toggle('checked', newValue);
-      btn.setAttribute('aria-checked', newValue);
-      Data.updateSettings({ familyMode: newValue });
-      Toast.success(newValue ? 'Family mode enabled' : 'Family mode disabled');
+      await saveSetting({ familyMode: newValue }, newValue ? 'Family mode enabled' : 'Family mode disabled');
+      btn.disabled = false;
     });
 
     // Members
@@ -388,6 +719,13 @@ export class SettingsView {
       }
     });
 
+    // Restart onboarding
+    container.querySelector('[data-action="restart-onboarding"]')?.addEventListener('click', () => {
+      if (window.Onboarding) {
+        window.Onboarding.reset();
+      }
+    });
+
     // Re-initialize Lucide icons
     if (window.lucide) {
       window.lucide.createIcons({ nodes: [container] });
@@ -437,7 +775,7 @@ export class SettingsView {
         <div class="modal-body space-y-4">
           <div>
             <label for="member-name" class="form-label">Name</label>
-            <input type="text" id="member-name" name="name" class="form-input" value="${defaultName}" required placeholder="e.g., Alex" maxlength="20" aria-label="Member name">
+            <input type="text" id="member-name" name="name" class="form-input" value="${escapeHTML(defaultName)}" required placeholder="e.g., Alex" maxlength="20" aria-label="Member name">
           </div>
 
           <div>

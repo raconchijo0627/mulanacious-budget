@@ -3,6 +3,8 @@
  * Features: Focus trap, ESC to close, backdrop click, ARIA attributes
  */
 
+import { escapeHTML } from '../utils.js';
+
 export const Modal = {
   /** Currently open modal element */
   _currentModal: null,
@@ -98,6 +100,23 @@ export const Modal = {
   },
 
   /**
+   * Update the content of the currently open modal
+   * @param {string} html - Modal content
+   * @returns {HTMLElement|null} Updated modal element
+   */
+  update(html) {
+    const modal = this._currentModal?.querySelector('.modal');
+    if (!modal) return null;
+
+    modal.innerHTML = html;
+    if (window.lucide) {
+      window.lucide.createIcons({ nodes: [modal] });
+    }
+
+    return modal;
+  },
+
+  /**
    * Close the current modal
    * @param {boolean} triggerCallback - Whether to trigger onClose callback
    */
@@ -164,7 +183,7 @@ export const Modal = {
     return new Promise((resolve) => {
       const html = `
         <div class="modal-header">
-          <h2 id="modal-title" class="modal-title">${title}</h2>
+          <h2 id="modal-title" class="modal-title">${escapeHTML(title)}</h2>
           <button class="modal-close" aria-label="Close" data-modal-close>
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
@@ -172,12 +191,12 @@ export const Modal = {
         <div class="modal-body">
           <div class="flex items-start gap-3">
             <i data-lucide="${style.icon}" class="w-6 h-6 flex-shrink-0 mt-0.5 ${style.iconColor}"></i>
-            <p class="text-slate-600 dark:text-slate-300">${message}</p>
+            <p class="text-slate-600 dark:text-slate-300">${escapeHTML(message)}</p>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-modal-cancel>${cancelText}</button>
-          <button type="button" class="btn ${style.btnClass}" data-modal-confirm>${confirmText}</button>
+          <button type="button" class="btn btn-secondary" data-modal-cancel>${escapeHTML(cancelText)}</button>
+          <button type="button" class="btn ${style.btnClass}" data-modal-confirm>${escapeHTML(confirmText)}</button>
         </div>
       `;
 
@@ -222,26 +241,26 @@ export const Modal = {
     return new Promise((resolve) => {
       const html = `
         <div class="modal-header">
-          <h2 id="modal-title" class="modal-title">${title}</h2>
+          <h2 id="modal-title" class="modal-title">${escapeHTML(title)}</h2>
           <button class="modal-close" aria-label="Close" data-modal-close>
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
         <div class="modal-body">
-          <p class="text-slate-600 dark:text-slate-300 mb-4">${message}</p>
+          <p class="text-slate-600 dark:text-slate-300 mb-4">${escapeHTML(message)}</p>
           <input
             type="${inputType}"
             class="form-input"
-            placeholder="${placeholder}"
-            value="${defaultValue}"
+            placeholder="${escapeHTML(placeholder)}"
+            value="${escapeHTML(defaultValue)}"
             data-modal-input
             autocomplete="off"
           />
           <p class="form-error-message hidden" data-modal-error></p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-modal-cancel>${cancelText}</button>
-          <button type="button" class="btn btn-primary" data-modal-confirm disabled>${confirmText}</button>
+          <button type="button" class="btn btn-secondary" data-modal-cancel>${escapeHTML(cancelText)}</button>
+          <button type="button" class="btn btn-primary" data-modal-confirm disabled>${escapeHTML(confirmText)}</button>
         </div>
       `;
 

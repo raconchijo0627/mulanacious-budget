@@ -34,7 +34,9 @@ export const fmt = {
    * @returns {string} Formatted date
    */
   date(dateStr, opts = { month: 'short', day: 'numeric', year: 'numeric' }) {
-    const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
+    const date = typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+      ? new Date(...dateStr.split('-').map(Number).map((value, index) => index === 1 ? value - 1 : value))
+      : (typeof dateStr === 'string' ? new Date(dateStr) : dateStr);
     if (isNaN(date.getTime())) return 'Invalid date';
     return new Intl.DateTimeFormat('en-US', opts).format(date);
   },
@@ -45,6 +47,7 @@ export const fmt = {
    * @returns {string} YYYY-MM-DD format
    */
   dateInput(dateStr) {
+    if (typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
     const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
     if (isNaN(date.getTime())) return '';
     return date.toISOString().split('T')[0];
@@ -110,9 +113,10 @@ export const fmt = {
    * @param {number} monthStart - Day of month when month starts
    * @returns {string[]} Array of month keys (newest first)
    */
-  monthKeys(count, monthStart = 1) {
+  monthKeys(count, monthStart = 1, timeZone = 'Asia/Manila') {
     const keys = [];
-    const now = new Date();
+    const nowParts = dateUtils.today(timeZone).split('-').map(Number);
+    const now = new Date(nowParts[0], nowParts[1] - 1, nowParts[2]);
     for (let i = 0; i < count; i++) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       if (now.getDate() < monthStart && i === 0) {
@@ -211,6 +215,16 @@ export const fmt = {
   }
 };
 
+export function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
 /**
  * DOM helper functions
  */
@@ -302,6 +316,17 @@ export const dom = {
  * Date utilities for budget calculations
  */
 export const dateUtils = {
+  today(timeZone = 'Asia/Manila') {
+    const parts = new Intl.DateTimeFormat('en', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${values.year}-${values.month}-${values.day}`;
+  },
+
   /**
    * Get start and end dates for a month key
    * @param {string} monthKey - YYYY-MM format
@@ -324,7 +349,9 @@ export const dateUtils = {
    * @returns {boolean} True if date in range
    */
   inMonth(dateStr, monthKey, monthStart = 1) {
-    const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
+    const date = typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+      ? new Date(...dateStr.split('-').map(Number).map((value, index) => index === 1 ? value - 1 : value))
+      : (typeof dateStr === 'string' ? new Date(dateStr) : dateStr);
     const { start, end } = this.getMonthRange(monthKey, monthStart);
     return date >= start && date <= end;
   },
@@ -336,7 +363,13 @@ export const dateUtils = {
    * @returns {string} Month key
    */
   getMonthKeyForDate(dateStr, monthStart = 1) {
-    const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
+    const date = typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+      ? new Date(...dateStr.split('-').map(Number).map((value, index) => index === 1 ? value - 1 : value))
+      : (typeof dateStr === 'string' ? new Date(dateStr) : dateStr);
     return fmt.monthKey(date, monthStart);
+  },
+
+  monthKeyForToday(timeZone = 'Asia/Manila', monthStart = 1) {
+    return this.getMonthKeyForDate(this.today(timeZone), monthStart);
   }
 };

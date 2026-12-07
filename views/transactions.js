@@ -2,7 +2,7 @@
  * Transactions View - List, add, edit, delete transactions
  */
 
-import { fmt, dom } from '../utils.js';
+import { fmt, dom, dateUtils, escapeHTML } from '../utils.js';
 import { Modal } from '../components/modal.js';
 import { Toast } from '../components/toast.js';
 import { Data } from '../data.js';
@@ -117,6 +117,7 @@ export class TransactionsView {
    */
   _getHTML() {
     const settings = this.app.getSettings();
+    const canCreate = Data.mode !== 'account' || this.app.currentRole !== 'Viewer';
     const categories = Data.getCategories();
     const members = Data.getMembers();
     const expenseCategories = categories.filter(c => c.type === 'expense');
@@ -132,10 +133,10 @@ export class TransactionsView {
             <h1 class="text-2xl font-black text-slate-900 dark:text-slate-100">Transactions</h1>
             <p class="text-slate-500 dark:text-slate-400 mt-1">${this.filteredTransactions.length} transactions • ${this.app.formatCurrency(income)} in / ${this.app.formatCurrency(expense)} out</p>
           </div>
-          <button class="btn btn-primary" data-action="add-transaction">
+          ${canCreate ? `<button class="btn btn-primary" data-action="add-transaction" data-tour="add-transaction" title="Add a new income or expense transaction (shortcut: T)">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Add Transaction</span>
-          </button>
+          </button>` : ''}
         </div>
 
         <!-- Filter Bar -->
@@ -158,10 +159,10 @@ export class TransactionsView {
             <select id="filter-category" class="form-select form-select-sm" aria-label="Filter by category">
               <option value="all">All Categories</option>
               <optgroup label="Income">
-                ${incomeCategories.map(c => `<option value="${c.id}" ${this.filters.category === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                ${incomeCategories.map(c => `<option value="${escapeHTML(c.id)}" ${this.filters.category === c.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')}
               </optgroup>
               <optgroup label="Expenses">
-                ${expenseCategories.map(c => `<option value="${c.id}" ${this.filters.category === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                ${expenseCategories.map(c => `<option value="${escapeHTML(c.id)}" ${this.filters.category === c.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')}
               </optgroup>
             </select>
           </div>
@@ -169,7 +170,7 @@ export class TransactionsView {
             <label for="filter-member" class="sr-only">Member</label>
             <select id="filter-member" class="form-select form-select-sm" aria-label="Filter by member">
               <option value="all">All Members</option>
-              ${members.map(m => `<option value="${m.id}" ${this.filters.member === m.id ? 'selected' : ''}>${m.name}</option>`).join('')}
+              ${members.map(m => `<option value="${escapeHTML(m.id)}" ${this.filters.member === m.id ? 'selected' : ''}>${escapeHTML(m.name)}</option>`).join('')}
             </select>
           </div>
           <div class="filter-group">
@@ -203,15 +204,19 @@ export class TransactionsView {
           </div>
         </section>
 
-        <!-- Empty State (hidden by default) -->
-        <div id="empty-state" class="empty-state hidden" aria-live="polite">
-          <i data-lucide="list" class="w-12 h-12 mx-auto mb-4 opacity-30"></i>
-          <h3 class="text-lg font-medium text-slate-500">No transactions found</h3>
-          <p class="mt-2">Try adjusting your filters or add a new transaction</p>
-          <button class="btn btn-primary mt-4" data-action="add-transaction">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Add Transaction
-          </button>
+        <!-- Primary Empty State -->
+        <div id="empty-state" class="empty-state h-full flex items-center justify-center" aria-live="polite">
+          <div class="empty-state h-full flex items-center justify-center p-12" data-empty-state="transactions">
+            <div class="text-center space-y-4">
+              <i data-lucide="list" class="w-12 h-12 mx-auto mb-4 opacity-30 text-slate-400"></i>
+              <h3 class="text-lg font-medium text-slate-500">No transactions found</h3>
+              <p class="mt-2 text-slate-400">Try adjusting your filters or add a new transaction</p>
+              ${canCreate ? `<button class="btn btn-primary mt-4" data-action="add-transaction" data-tour="add-transaction" title="Click to add your first income or expense entry (shortcut: T)">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Transaction
+              </button>` : ''}
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -302,11 +307,17 @@ export class TransactionsView {
       listEl.innerHTML = '';
       emptyState.classList.remove('hidden');
       pagination.style.display = 'none';
+      // Hide primary empty state when filtered to zero
+      const primaryEmpty = document.getElementById('empty-state');
+      if (primaryEmpty) primaryEmpty.classList.add('hidden');
       return;
     }
 
     emptyState.classList.add('hidden');
     pagination.style.display = 'flex';
+    // Show primary empty state only when there are no transactions at all
+    const primaryEmptyEl = document.getElementById('empty-state');
+    if (primaryEmptyEl) primaryEmptyEl.classList.add('hidden');
 
     paginationInfo.textContent = `Showing ${start + 1}-${end} of ${total}`;
     prevBtn.disabled = this.currentPage === 1;
@@ -345,26 +356,30 @@ export class TransactionsView {
     const typeClass = isIncome ? 'income' : 'expense';
     const typeLabel = isIncome ? 'Income' : 'Expense';
     const badgeClass = isIncome ? 'badge-income' : 'badge-expense';
+    const canEdit = Data.mode !== 'account' ||
+      this.app.currentRole === 'Owner' ||
+      (this.app.currentRole === 'Member' && t.createdByProfileId === this.app.currentProfile?.id);
 
     return `
       <article class="transaction-row" data-transaction-id="${t.id}" role="row">
         <time class="transaction-date" datetime="${t.date}">${fmt.date(t.date, { month: 'short', day: 'numeric' })}</time>
         <div class="transaction-category">
           ${category ? `
-            <i data-lucide="${category.icon}" class="w-5 h-5" style="color: ${category.color};"></i>
-            <span>${category.name}</span>
+            <i data-lucide="${escapeHTML(category.icon)}" class="w-5 h-5" style="color: ${escapeHTML(category.color)};"></i>
+            <span>${escapeHTML(category.name)}</span>
           ` : '<span>Unknown</span>'}
         </div>
-        <span class="transaction-member" style="background: ${member?.color}20; color: ${member?.color};">${member?.name || 'Unknown'}</span>
+        <span class="transaction-member" style="background: ${escapeHTML(member?.color)}20; color: ${escapeHTML(member?.color)};">${escapeHTML(member?.name || 'Unknown')}</span>
         <span class="transaction-amount ${typeClass}">${isIncome ? '+' : ''}${this.app.formatCurrency(t.amount)}</span>
         <div class="transaction-actions">
           <span class="badge ${badgeClass}">${typeLabel}</span>
-          <button class="btn btn-ghost btn-icon btn-sm" data-action="edit" aria-label="Edit transaction" title="Edit">
+          ${t.repeatMonthly ? '<span class="badge">Monthly</span>' : ''}
+          ${canEdit ? `<button class="btn btn-ghost btn-icon btn-sm" data-action="edit" aria-label="Edit transaction" title="Edit">
             <i data-lucide="edit-2" class="w-4 h-4"></i>
           </button>
           <button class="btn btn-ghost btn-icon btn-sm text-red-500 hover:bg-red-50" data-action="delete" aria-label="Delete transaction" title="Delete">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
+          </button>` : ''}
         </div>
       </article>
     `;
@@ -382,8 +397,8 @@ export class TransactionsView {
   /**
    * Open add transaction modal
    */
-  openAddModal() {
-    this._openTransactionModal(null);
+  openAddModal(type = 'expense') {
+    this._openTransactionModal(null, type);
   }
 
   /**
@@ -398,7 +413,11 @@ export class TransactionsView {
    * Open transaction modal (add or edit)
    * @private
    */
-  _openTransactionModal(editId) {
+  _openTransactionModal(editId, initialType = 'expense') {
+    if (Data.mode === 'account' && this.app.currentRole === 'Viewer') {
+      Toast.error('Viewers cannot change transactions.');
+      return;
+    }
     const isEdit = !!editId;
     const transaction = editId ? Data.getTransaction(editId) : null;
     const categories = Data.getCategories();
@@ -407,9 +426,17 @@ export class TransactionsView {
     const incomeCategories = categories.filter(c => c.type === 'income');
     const settings = this.app.getSettings();
 
-    const defaultDate = transaction?.date || new Date().toISOString().split('T')[0];
-    const defaultMember = transaction?.memberId || members.find(m => m.isPrimary)?.id || members[0]?.id;
-    const defaultCategory = transaction?.categoryId || expenseCategories[0]?.id;
+    const today = dateUtils.today(settings.timezone || 'Asia/Manila');
+    const defaultDate = transaction?.date || today;
+    const defaultMember = transaction?.memberId ||
+      members.find(m => m.profileId === this.app.currentProfile?.id)?.id ||
+      members.find(m => m.isPrimary)?.id || members[0]?.id;
+    const selectableMembers = Data.mode === 'account' && this.app.currentRole === 'Member'
+      ? members.filter(member => member.profileId === this.app.currentProfile?.id)
+      : members;
+    const defaultType = transaction ? (transaction.amount > 0 ? 'income' : 'expense') : initialType;
+    const defaultCategory = transaction?.categoryId ||
+      categories.find(category => category.type === defaultType)?.id;
     const defaultAmount = transaction?.amount !== undefined ? Math.abs(transaction.amount) : '';
     const defaultNote = transaction?.note || '';
 
@@ -421,21 +448,22 @@ export class TransactionsView {
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
+        ${transaction?.repeatMonthly ? '<p class="px-6 pt-3 text-sm text-slate-500">This repeats monthly. Changes apply to the recurring series.</p>' : ''}
         <div class="modal-body space-y-4">
           <!-- Type Selector -->
           <fieldset>
             <legend class="form-label">Type</legend>
             <div class="flex gap-4" role="radiogroup" aria-label="Transaction type">
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="type" value="expense" ${!transaction || transaction.amount < 0 ? 'checked' : ''} required>
-                <span class="flex items-center gap-2 px-4 py-2 border rounded-lg ${!transaction || transaction.amount < 0 ? 'border-red-500 bg-red-50' : 'border-slate-200 hover:border-slate-300'}">
+                <input type="radio" name="type" value="expense" ${defaultType === 'expense' ? 'checked' : ''} required>
+                <span class="flex items-center gap-2 px-4 py-2 border rounded-lg ${defaultType === 'expense' ? 'border-red-500 bg-red-50' : 'border-slate-200 hover:border-slate-300'}">
                   <i data-lucide="minus-circle" class="w-4 h-4 text-red-500"></i>
                   Expense
                 </span>
               </label>
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="type" value="income" ${transaction?.amount > 0 ? 'checked' : ''} required>
-                <span class="flex items-center gap-2 px-4 py-2 border rounded-lg ${transaction?.amount > 0 ? 'border-green-500 bg-green-50' : 'border-slate-200 hover:border-slate-300'}">
+                <input type="radio" name="type" value="income" ${defaultType === 'income' ? 'checked' : ''} required>
+                <span class="flex items-center gap-2 px-4 py-2 border rounded-lg ${defaultType === 'income' ? 'border-green-500 bg-green-50' : 'border-slate-200 hover:border-slate-300'}">
                   <i data-lucide="plus-circle" class="w-4 h-4 text-green-500"></i>
                   Income
                 </span>
@@ -447,7 +475,7 @@ export class TransactionsView {
           <div>
             <label for="trans-amount" class="form-label">Amount</label>
             <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">${settings.currency === 'USD' ? '$' : settings.currency}</span>
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">${settings.currency === 'PHP' ? '₱' : settings.currency === 'USD' ? '$' : settings.currency}</span>
               <input type="number" id="trans-amount" name="amount" class="form-input pl-7" step="0.01" min="0.01" value="${defaultAmount}" required aria-label="Transaction amount" placeholder="0.00">
             </div>
           </div>
@@ -455,7 +483,7 @@ export class TransactionsView {
           <!-- Date -->
           <div>
             <label for="trans-date" class="form-label">Date</label>
-            <input type="date" id="trans-date" name="date" class="form-input" value="${defaultDate}" required max="${new Date().toISOString().split('T')[0]}" aria-label="Transaction date">
+            <input type="date" id="trans-date" name="date" class="form-input" value="${defaultDate}" required max="${today}" aria-label="Transaction date">
           </div>
 
           <!-- Category -->
@@ -463,10 +491,10 @@ export class TransactionsView {
             <label for="trans-category" class="form-label">Category</label>
             <select id="trans-category" name="categoryId" class="form-input" required aria-label="Transaction category">
               <optgroup label="Expenses">
-                ${expenseCategories.map(c => `<option value="${c.id}" ${defaultCategory === c.id ? 'selected' : ''} data-color="${c.color}" data-icon="${c.icon}">${c.name}</option>`).join('')}
+                ${expenseCategories.map(c => `<option value="${escapeHTML(c.id)}" ${defaultCategory === c.id ? 'selected' : ''} data-color="${escapeHTML(c.color)}" data-icon="${escapeHTML(c.icon)}">${escapeHTML(c.name)}</option>`).join('')}
               </optgroup>
               <optgroup label="Income">
-                ${incomeCategories.map(c => `<option value="${c.id}" ${defaultCategory === c.id ? 'selected' : ''} data-color="${c.color}" data-icon="${c.icon}">${c.name}</option>`).join('')}
+                ${incomeCategories.map(c => `<option value="${escapeHTML(c.id)}" ${defaultCategory === c.id ? 'selected' : ''} data-color="${escapeHTML(c.color)}" data-icon="${escapeHTML(c.icon)}">${escapeHTML(c.name)}</option>`).join('')}
               </optgroup>
             </select>
           </div>
@@ -475,15 +503,30 @@ export class TransactionsView {
           <div>
             <label for="trans-member" class="form-label">Family Member</label>
             <select id="trans-member" name="memberId" class="form-input" required aria-label="Family member">
-              ${members.map(m => `<option value="${m.id}" ${defaultMember === m.id ? 'selected' : ''} style="color: ${m.color};">${m.name}${m.isPrimary ? ' (You)' : ''}</option>`).join('')}
+              ${selectableMembers.map(m => `<option value="${escapeHTML(m.id)}" ${defaultMember === m.id ? 'selected' : ''} style="color: ${escapeHTML(m.color)};">${escapeHTML(m.name)}${m.isPrimary ? ' (You)' : ''}</option>`).join('')}
             </select>
           </div>
 
           <!-- Note -->
           <div>
             <label for="trans-note" class="form-label">Note (optional)</label>
-            <textarea id="trans-note" name="note" class="form-textarea" rows="3" placeholder="Add a note...">${defaultNote}</textarea>
+            <textarea id="trans-note" name="note" class="form-textarea" rows="3" placeholder="Add a note...">${escapeHTML(defaultNote)}</textarea>
           </div>
+          <div>
+            <label for="trans-source" class="form-label">Source (optional)</label>
+            <input id="trans-source" name="source" class="form-input" maxlength="80" value="${escapeHTML(transaction?.source || '')}" placeholder="e.g. Employer, store, or payment app">
+          </div>
+          <div>
+            <label for="trans-visibility" class="form-label">Visibility</label>
+            <select id="trans-visibility" name="visibility" class="form-select">
+              <option value="shared" ${transaction?.visibility !== 'private' ? 'selected' : ''}>Shared with household</option>
+              <option value="private" ${transaction?.visibility === 'private' ? 'selected' : ''}>Private to this profile</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-600">
+            <input type="checkbox" name="repeatMonthly" value="true" ${transaction?.repeatMonthly ? 'checked' : ''}>
+            Repeat monthly
+          </label>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-modal-cancel>Cancel</button>
@@ -501,22 +544,28 @@ export class TransactionsView {
     const typeRadios = modal.querySelectorAll('input[name="type"]');
     const categorySelect = modal.querySelector('#trans-category');
 
-    typeRadios.forEach(radio => {
-      radio.addEventListener('change', () => {
-        // Update category options based on type
-        const selectedType = radio.value;
-        const options = categorySelect.querySelectorAll('option');
-        options.forEach(opt => {
-          const optgroup = opt.closest('optgroup');
-          if (optgroup) {
-            opt.hidden = optgroup.label.toLowerCase() !== selectedType + 's';
-          }
-        });
-        // Reset to first visible option
+    const updateCategoryOptions = (selectedType) => {
+      const options = categorySelect.querySelectorAll('option');
+      options.forEach(option => {
+        const optgroup = option.closest('optgroup');
+        if (optgroup) {
+          option.hidden = optgroup.label.toLowerCase() !== (selectedType === 'income' ? 'income' : 'expenses');
+        }
+      });
+
+      const selectedOption = categorySelect.selectedOptions[0];
+      if (!selectedOption || selectedOption.hidden) {
         const firstVisible = categorySelect.querySelector('option:not([hidden])');
         if (firstVisible) categorySelect.value = firstVisible.value;
+      }
+    };
+
+    typeRadios.forEach(radio => {
+      radio.addEventListener('change', () => {
+        updateCategoryOptions(radio.value);
       });
     });
+    updateCategoryOptions(defaultType);
 
     // Form submission
     const form = modal.querySelector('#transaction-form');
@@ -537,7 +586,7 @@ export class TransactionsView {
    * Save transaction from modal form
    * @private
    */
-  _saveTransaction(form, editId) {
+  async _saveTransaction(form, editId) {
     const formData = new FormData(form);
     const type = formData.get('type');
     const amount = parseFloat(formData.get('amount'));
@@ -548,22 +597,27 @@ export class TransactionsView {
       categoryId: formData.get('categoryId'),
       amount: finalAmount,
       date: formData.get('date'),
-      note: formData.get('note') || ''
+      source: formData.get('source') || '',
+      note: formData.get('note') || '',
+      repeatMonthly: formData.get('repeatMonthly') === 'true',
+      visibility: formData.get('visibility') || 'shared'
     };
 
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
     try {
       if (editId) {
-        Data.updateTransaction(editId, transactionData);
+        await Data.updateTransaction(editId, transactionData);
         Toast.success('Transaction updated');
       } else {
-        Data.addTransaction(transactionData);
+        await Data.addTransaction(transactionData);
         Toast.success('Transaction added');
       }
       Modal.close();
       this.refresh();
     } catch (e) {
-      console.error('Save failed:', e);
-      Toast.error('Failed to save transaction');
+      Toast.error(e.message || 'Failed to save transaction');
+      submit.disabled = false;
     }
   }
 
@@ -572,8 +626,11 @@ export class TransactionsView {
    * @param {string} id - Transaction ID
    */
   async deleteTransaction(id) {
+    const transaction = Data.getTransaction(id);
     const confirmed = await Modal.confirm(
-      'Are you sure you want to delete this transaction? This cannot be undone.',
+      transaction?.repeatMonthly
+        ? 'This will delete the original transaction and all of its monthly repetitions. This cannot be undone.'
+        : 'Are you sure you want to delete this transaction? This cannot be undone.',
       {
         title: 'Delete Transaction',
         confirmText: 'Delete',
@@ -583,9 +640,13 @@ export class TransactionsView {
     );
 
     if (confirmed) {
-      Data.deleteTransaction(id);
-      Toast.success('Transaction deleted');
-      this.refresh();
+      try {
+        await Data.deleteTransaction(id);
+        Toast.success('Transaction deleted');
+        this.refresh();
+      } catch (error) {
+        Toast.error(error.message || 'Failed to delete transaction');
+      }
     }
   }
 

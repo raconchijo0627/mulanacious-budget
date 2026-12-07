@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
+  <title>Account | Mulanacious Budget</title>
+  <meta name="description" content="Sign in or create a Mulanacious Budget account.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="app-shell min-h-screen">
+  <main class="min-h-screen flex items-center justify-center p-4">
+    <section class="card w-full max-w-lg p-6 sm:p-9" aria-labelledby="account-title">
+      <a href="./index.html" class="inline-flex items-center gap-3 mb-8 text-slate-100 hover:opacity-80">
+        <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">
+          <svg viewBox="0 0 24 24" class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H20v14H5.5A2.5 2.5 0 0 1 3 16.5z"></path>
+            <path d="M3 8h17"></path><path d="M16 13h4"></path><circle cx="16" cy="13" r=".5" fill="currentColor"></circle>
+          </svg>
+        </span>
+        <span class="font-bold text-lg">Mulanacious Budget</span>
+      </a>
+
+      <div id="account-panel">
+        <p class="text-sm font-semibold text-sky-400 mb-2" id="account-eyebrow">WELCOME BACK</p>
+        <h1 id="account-title" class="text-3xl font-bold mb-2">Log in</h1>
+        <p class="text-slate-400 mb-6" id="account-description">Use your email and password to continue.</p>
+
+        <div id="account-message" class="hidden rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm mb-5 dark:border-slate-700 dark:bg-slate-900" role="status" aria-live="polite"></div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="form-label">Email</label>
+            <input id="login-email" name="email" type="email" class="form-input" required autocomplete="email" maxlength="254">
+          </div>
+          <div>
+            <label for="login-password" class="form-label">Password</label>
+            <input id="login-password" name="password" type="password" class="form-input" required autocomplete="current-password" maxlength="128">
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Continue</button>
+          <button type="button" class="text-sm text-sky-400 hover:underline" data-action="forgot">Forgot password?</button>
+        </form>
+
+        <form id="signup-form" class="hidden space-y-4">
+          <div>
+            <label for="signup-name" class="form-label">Your name</label>
+            <input id="signup-name" name="name" type="text" class="form-input" required autocomplete="name" maxlength="60">
+          </div>
+          <div>
+            <label for="signup-username" class="form-label">Username</label>
+            <input id="signup-username" name="username" type="text" class="form-input" required autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+">
+            <p class="text-xs text-slate-400 mt-1">Use 3–30 letters, numbers, or underscores.</p>
+          </div>
+          <div>
+            <label for="signup-email" class="form-label">Email</label>
+            <input id="signup-email" name="email" type="email" class="form-input" required autocomplete="email" maxlength="254">
+          </div>
+          <div>
+            <label for="signup-password" class="form-label">Password</label>
+            <input id="signup-password" name="password" type="password" class="form-input" required autocomplete="new-password" minlength="12" maxlength="128">
+            <p class="text-xs text-slate-400 mt-1">Use at least 12 characters.</p>
+          </div>
+          <div>
+            <label for="signup-pin" class="form-label">Main profile PIN</label>
+            <input id="signup-pin" name="pin" type="password" class="form-input" required inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4">
+            <p class="text-xs text-slate-400 mt-1">Choose a 4-digit PIN. You’ll use it to open your profile.</p>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Create account</button>
+        </form>
+
+        <form id="code-form" class="hidden space-y-4">
+          <div>
+            <label for="email-code" class="form-label">6-digit email code</label>
+            <input id="email-code" name="code" type="text" class="form-input text-center tracking-[0.5em] text-xl" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6">
+          </div>
+          <label class="flex items-start gap-3 text-sm text-slate-400">
+            <input id="trust-device" name="trustDevice" type="checkbox" class="mt-1">
+            <span>Trust this device for 30 days. Only choose this on a device you control.</span>
+          </label>
+          <button type="submit" class="btn btn-primary w-full">Verify and continue</button>
+          <button type="button" id="resend-code" class="btn btn-secondary w-full" disabled>Resend code in 60s</button>
+        </form>
+
+        <form id="forgot-form" class="hidden space-y-4">
+          <div>
+            <label for="forgot-email" class="form-label">Account email</label>
+            <input id="forgot-email" name="email" type="email" class="form-input" required autocomplete="email" maxlength="254">
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Send reset code</button>
+        </form>
+
+        <form id="reset-form" class="hidden space-y-4">
+          <div>
+            <label for="reset-code" class="form-label">6-digit email code</label>
+            <input id="reset-code" name="code" type="text" class="form-input" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6">
+          </div>
+          <div>
+            <label for="reset-password" class="form-label">New password</label>
+            <input id="reset-password" name="password" type="password" class="form-input" required autocomplete="new-password" minlength="12" maxlength="128">
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Set new password</button>
+        </form>
+
+        <p id="account-toggle" class="border-t border-slate-200 dark:border-slate-700 mt-6 pt-5 text-sm text-slate-400">
+          <span id="account-toggle-prompt">New here?</span>
+          <button type="button" id="account-toggle-action" class="text-sky-400 font-semibold hover:underline">Create an account</button>
+        </p>
+        <p class="text-xs text-slate-400 mt-5">Your account is protected with email verification. Keep your password and profile PIN private.</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./account.js"></script>
+</body>
+</html>

@@ -3,6 +3,8 @@
  * Non-blocking notifications with auto-dismiss and action support
  */
 
+import { escapeHTML } from '../utils.js';
+
 export const Toast = {
   /** Container element */
   _container: null,
@@ -66,11 +68,11 @@ export const Toast = {
       <div class="flex items-start gap-3">
         <div class="flex-shrink-0">${icons[type] || icons.info}</div>
         <div class="flex-1 min-w-0">
-          <p class="text-sm text-slate-900 dark:text-slate-100">${message}</p>
+          <p class="text-sm text-slate-900 dark:text-slate-100">${escapeHTML(message)}</p>
         </div>
         ${actionText ? `
           <button type="button" class="toast-action btn btn-sm btn-ghost text-xs font-medium" data-action>
-            ${actionText}
+            ${escapeHTML(actionText)}
           </button>
         ` : ''}
         <button type="button" class="toast-close flex-shrink-0 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300" aria-label="Dismiss">

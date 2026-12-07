@@ -1,0 +1,17 @@
+{
+  "name": "mulanacious-budget-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "migrate": "node server/migrate.js",
+    "start": "node server/local.js"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.4",
+    "pg": "^8.13.1"
+  }
+}

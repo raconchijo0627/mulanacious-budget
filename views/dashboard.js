@@ -2,7 +2,7 @@
  * Dashboard View - Overview of finances for current month
  */
 
-import { fmt, dom } from '../utils.js';
+import { fmt, dom, escapeHTML } from '../utils.js';
 import { Charts } from '../components/charts.js';
 import { Data } from '../data.js';
 
@@ -62,9 +62,45 @@ export class DashboardView {
     const monthLabel = fmt.formatMonthKey(monthKey);
     const netClass = net >= 0 ? 'text-green-600' : 'text-red-600';
     const netPrefix = net >= 0 ? '+' : '';
+    const hasData = income > 0 || expense > 0 || goals.length > 0;
+    const canWrite = Data.mode !== 'account' || this.app.currentRole !== 'Viewer';
 
     return `
       <div class="space-y-6" data-view="dashboard">
+        <!-- Empty State - Show when no data at all -->
+        ${!hasData ? `
+          <div class="empty-state h-full flex items-center justify-center p-12" data-empty-state="dashboard">
+            <div class="text-center space-y-6">
+              <div class="w-24 h-24 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-12 h-12 text-primary"></i>
+              </div>
+              <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">Start with one transaction</h2>
+                <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto">Add income or an expense to see your monthly overview here. You can set a budget or savings goal anytime.</p>
+              </div>
+              ${canWrite ? `<div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                <button class="btn btn-primary btn-lg" data-action="add-transaction" data-tour="add-transaction" title="Click to add your first income or expense entry (shortcut: T)">
+                  <i data-lucide="plus" class="w-5 h-5"></i>
+                  <span>Add Transaction</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" data-action="add-goal" data-tour="add-goal" title="Create a savings goal for a big purchase or emergency fund">
+                  <i data-lucide="flag" class="w-5 h-5"></i>
+                  <span>Create Goal</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" data-action="set-budget" data-tour="set-budget" title="Set monthly spending limits for categories">
+                  <i data-lucide="target" class="w-5 h-5"></i>
+                  <span>Set Budget</span>
+                </button>
+              </div>
+              <div class="text-xs text-slate-400 space-y-1 pt-4 border-t border-slate-200 w-full max-w-md">
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">T</kbd> Add Transaction &nbsp; <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">G</kbd> Create Goal &nbsp; <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">B</kbd> Set Budget</p>
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">?</kbd> Press for guided tour</p>
+              </div>` : ''}
+            </div>
+          </div>
+        ` : ''}
+
+        ${hasData ? `
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -72,48 +108,50 @@ export class DashboardView {
             <p class="text-slate-500 dark:text-slate-400 mt-1">${monthLabel} Overview</p>
           </div>
           <div class="flex items-center gap-3">
-            <button class="btn btn-secondary btn-sm" data-action="prev-month" aria-label="Previous month">
+            <button class="btn btn-secondary btn-sm" data-action="prev-month" aria-label="Previous month" title="Previous month (shortcut: ←)">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
             <span class="text-sm font-medium text-slate-700 dark:text-slate-300 w-32 text-center" data-month-label>${monthLabel}</span>
-            <button class="btn btn-secondary btn-sm" data-action="next-month" aria-label="Next month">
+            <button class="btn btn-secondary btn-sm" data-action="next-month" aria-label="Next month" title="Next month (shortcut: →)">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
-            <button class="btn btn-primary" data-action="add-transaction">
+            ${canWrite ? `<button class="btn btn-primary" data-action="add-transaction" data-tour="add-transaction" title="Add a new income or expense transaction (shortcut: T)">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>Add Transaction</span>
-            </button>
+            </button>` : ''}
           </div>
         </div>
+        ` : ''}
 
+        ${hasData ? `
         <!-- Stat Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" role="list" aria-label="Financial summary">
           <article class="stat-card income" role="listitem">
             <p class="stat-label">Income</p>
             <p class="stat-value text-green-600">${this.app.formatCurrency(income)}</p>
-            <p class="stat-trend positive"><i data-lucide="trending-up" class="w-3 h-3"></i> vs last month</p>
+            <p class="stat-trend positive">This month</p>
           </article>
           <article class="stat-card expense" role="listitem">
             <p class="stat-label">Expenses</p>
             <p class="stat-value text-red-600">${this.app.formatCurrency(expense)}</p>
-            <p class="stat-trend negative"><i data-lucide="trending-down" class="w-3 h-3"></i> vs last month</p>
+            <p class="stat-trend negative">This month</p>
           </article>
           <article class="stat-card net" role="listitem">
-            <p class="stat-label">Net Flow</p>
+            <p class="stat-label">Income minus expenses</p>
             <p class="stat-value ${netClass}">${netPrefix}${this.app.formatCurrency(net)}</p>
-            <p class="stat-trend ${net >= 0 ? 'positive' : 'negative'}">${net >= 0 ? 'Surplus' : 'Deficit'} this month</p>
+            <p class="stat-trend ${net >= 0 ? 'positive' : 'negative'}">${net >= 0 ? 'Left over this month' : 'Spent over income this month'}</p>
           </article>
           <article class="stat-card savings" role="listitem">
             <p class="stat-label">Savings Rate</p>
             <p class="stat-value text-amber-600">${savingsRate}%</p>
-            <p class="stat-trend">Target: 20%+</p>
+            <p class="stat-trend">Money left as a share of income</p>
           </article>
         </div>
 
         <!-- Main Content Grid -->
-        <div class="grid lg:grid-cols-3 gap-6">
+        <div class="grid dashboard-layout xl:grid-cols-3 gap-6">
           <!-- Left Column: Category Spending + Quick Actions -->
-          <div class="lg:col-span-2 space-y-6">
+          <div class="xl:col-span-2 space-y-6">
             <!-- Spending by Category Chart -->
             <section class="card" aria-labelledby="spending-title">
               <div class="p-6 border-b border-slate-200">
@@ -139,11 +177,11 @@ export class DashboardView {
                 ${topExpenses.length > 0 ? topExpenses.map(cat => `
                   <div class="p-4 flex items-center justify-between hover:bg-slate-50">
                     <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: ${cat.color}20;">
-                        <i data-lucide="${cat.icon}" class="w-5 h-5" style="color: ${cat.color};"></i>
+                      <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: ${escapeHTML(cat.color)}20;">
+                        <i data-lucide="${escapeHTML(cat.icon)}" class="w-5 h-5" style="color: ${escapeHTML(cat.color)};"></i>
                       </div>
                       <div>
-                        <p class="font-medium text-slate-900 dark:text-slate-100">${cat.name}</p>
+                        <p class="font-medium text-slate-900 dark:text-slate-100">${escapeHTML(cat.name)}</p>
                         <p class="text-sm text-slate-500">${cat.budget ? `Budget: ${this.app.formatCurrency(cat.budget)}` : 'No budget set'}</p>
                       </div>
                     </div>
@@ -186,7 +224,7 @@ export class DashboardView {
                   return `
                     <article class="goal-card" data-goal-id="${goal.id}">
                       <div class="goal-header">
-                        <h3 class="goal-name">${goal.name}</h3>
+                        <h3 class="goal-name">${escapeHTML(goal.name)}</h3>
                         <span class="badge ${percent >= 100 ? 'badge-income' : 'badge-expense'}">${percent}%</span>
                       </div>
                       <svg class="goal-progress-ring" viewBox="0 0 80 80" aria-label="Progress: ${percent}%">
@@ -224,7 +262,7 @@ export class DashboardView {
                   <div class="text-center py-8 text-slate-500">
                     <i data-lucide="flag" class="w-12 h-12 mx-auto mb-2 opacity-30"></i>
                     <p>No active goals</p>
-                    <button class="btn btn-primary btn-sm mt-3" data-action="add-goal">Create Goal</button>
+                    ${canWrite ? '<button class="btn btn-primary btn-sm mt-3" data-action="add-goal">Create Goal</button>' : ''}
                   </div>
                 `}
               </div>
@@ -245,7 +283,7 @@ export class DashboardView {
         </div>
 
         <!-- Quick Actions -->
-        <section class="card" aria-labelledby="quick-actions-title">
+        ${canWrite ? `<section class="card" aria-labelledby="quick-actions-title">
           <div class="p-6 border-b border-slate-200">
             <h2 id="quick-actions-title" class="text-lg font-semibold text-slate-900 dark:text-slate-100">Quick Actions</h2>
           </div>
@@ -279,7 +317,8 @@ export class DashboardView {
               <p class="text-xs text-slate-500">Analyze spending patterns</p>
             </button>
           </div>
-        </section>
+        </section>` : ''}
+        ` : ''}
       </div>
     `;
   }

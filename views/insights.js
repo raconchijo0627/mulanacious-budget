@@ -2,7 +2,7 @@
  * Insights View - 4-chart dashboard for spending analysis
  */
 
-import { fmt, dom } from '../utils.js';
+import { fmt, dom, escapeHTML } from '../utils.js';
 import { Charts } from '../components/charts.js';
 import { Data } from '../data.js';
 
@@ -35,18 +35,51 @@ export class InsightsView {
   _getHTML(insights) {
     const { monthly, categoryBreakdown, memberComparison, netWorthTrend } = insights;
     const settings = this.app.getSettings();
-
-    // Calculate totals for summary cards
-    const totalIncome = monthly.reduce((sum, m) => sum + m.income, 0);
-    const totalExpense = monthly.reduce((sum, m) => sum + m.expense, 0);
-    const avgMonthlyNet = monthly.reduce((sum, m) => sum + m.net, 0) / monthly.length;
+    const totalIncome = monthly.reduce((sum, month) => sum + month.income, 0);
+    const totalExpense = monthly.reduce((sum, month) => sum + month.expense, 0);
+    const avgMonthlyNet = monthly.length
+      ? monthly.reduce((sum, month) => sum + month.net, 0) / monthly.length
+      : 0;
     const savingsRate = totalIncome > 0 ? fmt.percent(totalIncome - totalExpense, totalIncome) : 0;
-
-    // Top category
-    const topCategory = categoryBreakdown[0];
+    const hasData = totalIncome > 0 || totalExpense > 0 ||
+      memberComparison.some(member => member.income > 0 || member.expense > 0) ||
+      netWorthTrend.some(month => month.netWorth !== 0);
+    const canWrite = Data.mode !== 'account' || this.app.currentRole !== 'Viewer';
 
     return `
       <div class="space-y-6" data-view="insights">
+        <!-- Empty State - Show when no data at all -->
+        ${!hasData ? `
+          <div class="empty-state h-full flex items-center justify-center p-12" data-empty-state="insights">
+            <div class="text-center space-y-6">
+              <div class="w-24 h-24 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                <i data-lucide="chart-pie" class="w-12 h-12 text-primary"></i>
+              </div>
+              <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">Insights Dashboard</h2>
+                <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto">No financial data yet. Start by adding transactions, creating budgets, or setting goals to begin your analysis.</p>
+              </div>
+              ${canWrite ? `<div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                <button class="btn btn-primary btn-lg" data-action="add-transaction" data-tour="add-transaction" title="Click to add your first income or expense entry (shortcut: T)">
+                  <i data-lucide="plus" class="w-5 h-5"></i>
+                  <span>Add Transaction</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" data-action="add-goal" data-tour="add-goal" title="Create a savings goal for a big purchase or emergency fund">
+                  <i data-lucide="flag" class="w-5 h-5"></i>
+                  <span>Create Goal</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" data-action="set-budget" data-tour="set-budget" title="Set monthly spending limits for categories">
+                  <i data-lucide="target" class="w-5 h-5"></i>
+                  <span>Set Budget</span>
+                </button>
+              </div>
+              <div class="text-xs text-slate-400 space-y-1 pt-4 border-t border-slate-200 w-full max-w-md">
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">T</kbd> Add Transaction &nbsp; <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">G</kbd> Create Goal &nbsp; <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">B</kbd> Set Budget</p>
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">?</kbd> Press for guided tour</p>
+              </div>` : ''}
+            </div>
+          </div>
+        ` : ''}
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -57,7 +90,7 @@ export class InsightsView {
             <label for="insights-period" class="text-sm text-slate-500">Period:</label>
             <select id="insights-period" class="form-select form-select-sm w-auto" aria-label="Time period">
               <option value="3" ${this.currentPeriod === 3 ? 'selected' : ''}>3 Months</option>
-              <option value="6" ${this.currentPeriod === 6 ? 'selected' : 'selected'}>6 Months</option>
+              <option value="6" ${this.currentPeriod === 6 ? 'selected' : ''}>6 Months</option>
               <option value="12" ${this.currentPeriod === 12 ? 'selected' : ''}>12 Months</option>
             </select>
           </div>
@@ -102,15 +135,20 @@ export class InsightsView {
                 <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm" role="list" aria-label="Category breakdown">
                   ${categoryBreakdown.slice(0, 6).map((cat, i) => `
                     <div class="flex items-center gap-2 p-2 bg-slate-50 rounded" role="listitem">
-                      <div class="w-6 h-6 rounded flex items-center justify-center flex-shrink-0" style="background: ${cat.color}20;">
-                        <i data-lucide="${cat.icon}" class="w-4 h-4" style="color: ${cat.color};"></i>
+                      <div class="w-6 h-6 rounded flex items-center justify-center flex-shrink-0" style="background: ${escapeHTML(cat.color)}20;">
+                        <i data-lucide="${escapeHTML(cat.icon)}" class="w-4 h-4" style="color: ${escapeHTML(cat.color)};"></i>
                       </div>
-                      <span class="font-medium truncate">${cat.name}</span>
-                      <span class="ml-auto font-semibold" style="color: ${cat.color};">${this.app.formatCurrency(cat.amount)}</span>
+                      <span class="font-medium truncate">${escapeHTML(cat.name)}</span>
+                      <span class="ml-auto font-semibold" style="color: ${escapeHTML(cat.color)};">${this.app.formatCurrency(cat.amount)}</span>
                     </div>
                   `).join('')}
                 </div>
-              ` : '<p class="text-center text-slate-500 py-8">No spending data</p>'}
+              ` : `
+                <div class="empty-state h-full flex items-center justify-center">
+                  <i data-lucide="pie-chart" class="w-12 h-12 text-slate-400 mb-2"></i>
+                  <p class="text-slate-500 text-center">No spending data yet</p>
+                </div>
+              `}
             </div>
           </section>
 
@@ -152,8 +190,8 @@ export class InsightsView {
                   ${memberComparison.map(member => `
                     <div class="p-3 bg-slate-50 rounded" role="listitem">
                       <div class="flex items-center gap-2 mb-1">
-                        <div class="w-3 h-3 rounded-full" style="background: ${member.color};"></div>
-                        <span class="font-medium">${member.name}</span>
+                        <div class="w-3 h-3 rounded-full" style="background: ${escapeHTML(member.color)};"></div>
+                        <span class="font-medium">${escapeHTML(member.name)}</span>
                       </div>
                       <div class="flex justify-between text-xs text-slate-600">
                         <span>Income: ${this.app.formatCurrency(member.income)}</span>
@@ -192,12 +230,12 @@ export class InsightsView {
             <div class="p-6 space-y-4" id="insights-list">
               ${this._generateInsights(monthly, categoryBreakdown, memberComparison, netWorthTrend).map(insight => `
                 <div class="flex items-start gap-3 p-4 bg-slate-50 rounded-lg">
-                  <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background: ${insight.color}20;">
-                    <i data-lucide="${insight.icon}" class="w-5 h-5" style="color: ${insight.color};"></i>
+                  <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background: ${escapeHTML(insight.color)}20;">
+                    <i data-lucide="${escapeHTML(insight.icon)}" class="w-5 h-5" style="color: ${escapeHTML(insight.color)};"></i>
                   </div>
                   <div>
-                    <p class="font-medium text-slate-900 dark:text-slate-100">${insight.title}</p>
-                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${insight.description}</p>
+                    <p class="font-medium text-slate-900 dark:text-slate-100">${escapeHTML(insight.title)}</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${escapeHTML(insight.description)}</p>
                   </div>
                 </div>
               `).join('')}
@@ -423,7 +461,7 @@ export class InsightsView {
         ]
       });
     } else if (memberCanvas) {
-      memberCanvas.parentElement.innerHTML = '<div class="empty-state h-full flex items-center justify-center"><i data-lucide="users" class="w-12 h-12"></i><p>Add family members to compare</p></div>';
+      memberCanvas.parentElement.innerHTML = '<div class="empty-state h-full flex items-center justify-center"><i data-lucide="users" class="w-12 h-12 text-slate-400"></i><p class="text-slate-500">Add family members to compare</p></div>';
       if (window.lucide) window.lucide.createIcons({ nodes: [memberCanvas.parentElement] });
     }
 

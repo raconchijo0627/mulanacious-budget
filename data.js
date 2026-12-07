@@ -1,8 +1,9 @@
 /**
- * Data layer - localStorage CRUD operations and default data seeding
+ * Data layer - in-memory demo state and account state synchronized to the API
  */
 
 import { fmt, dom, dateUtils } from './utils.js';
+import { apiRequest } from './api-client.js';
 
 const STORAGE_KEY = 'app-family-budget:v1';
 const STORAGE_VERSION = 1;
@@ -10,16 +11,16 @@ const STORAGE_VERSION = 1;
 // Default categories with icons (Lucide names) and colors
 const DEFAULT_CATEGORIES = [
   // Expense categories
-  { id: 'c1', name: 'Housing', type: 'expense', icon: 'home', color: '#3B82F6', budget: 2000, order: 1 },
-  { id: 'c2', name: 'Food & Dining', type: 'expense', icon: 'utensils', color: '#22C55E', budget: 800, order: 2 },
-  { id: 'c3', name: 'Transportation', type: 'expense', icon: 'car', color: '#F97316', budget: 400, order: 3 },
-  { id: 'c4', name: 'Utilities', type: 'expense', icon: 'zap', color: '#A855F7', budget: 300, order: 4 },
-  { id: 'c5', name: 'Entertainment', type: 'expense', icon: 'film', color: '#EC4899', budget: 200, order: 5 },
-  { id: 'c6', name: 'Shopping', type: 'expense', icon: 'shopping-bag', color: '#F43F5E', budget: 300, order: 6 },
-  { id: 'c7', name: 'Healthcare', type: 'expense', icon: 'heart-pulse', color: '#06B6D4', budget: 200, order: 7 },
-  { id: 'c8', name: 'Education', type: 'expense', icon: 'graduation-cap', color: '#8B5CF6', budget: 150, order: 8 },
-  { id: 'c9', name: 'Personal Care', type: 'expense', icon: 'sparkles', color: '#F97316', budget: 100, order: 9 },
-  { id: 'c10', name: 'Gifts & Donations', type: 'expense', icon: 'gift', color: '#EAB308', budget: 100, order: 10 },
+  { id: 'c1', name: 'Housing', type: 'expense', icon: 'home', color: '#3B82F6', budget: null, order: 1 },
+  { id: 'c2', name: 'Food & Dining', type: 'expense', icon: 'utensils', color: '#22C55E', budget: null, order: 2 },
+  { id: 'c3', name: 'Transportation', type: 'expense', icon: 'car', color: '#F97316', budget: null, order: 3 },
+  { id: 'c4', name: 'Utilities', type: 'expense', icon: 'zap', color: '#A855F7', budget: null, order: 4 },
+  { id: 'c5', name: 'Entertainment', type: 'expense', icon: 'film', color: '#EC4899', budget: null, order: 5 },
+  { id: 'c6', name: 'Shopping', type: 'expense', icon: 'shopping-bag', color: '#F43F5E', budget: null, order: 6 },
+  { id: 'c7', name: 'Healthcare', type: 'expense', icon: 'heart-pulse', color: '#06B6D4', budget: null, order: 7 },
+  { id: 'c8', name: 'Education', type: 'expense', icon: 'graduation-cap', color: '#8B5CF6', budget: null, order: 8 },
+  { id: 'c9', name: 'Personal Care', type: 'expense', icon: 'sparkles', color: '#F97316', budget: null, order: 9 },
+  { id: 'c10', name: 'Gifts & Donations', type: 'expense', icon: 'gift', color: '#EAB308', budget: null, order: 10 },
   // Income categories
   { id: 'c11', name: 'Salary', type: 'income', icon: 'briefcase', color: '#10B981', budget: null, order: 11 },
   { id: 'c12', name: 'Freelance', type: 'income', icon: 'laptop', color: '#06B6D4', budget: null, order: 12 },
@@ -28,20 +29,20 @@ const DEFAULT_CATEGORIES = [
   { id: 'c15', name: 'Other Income', type: 'income', icon: 'plus-circle', color: '#64748B', budget: null, order: 15 }
 ];
 
-// Default family members
+// Default family members - start with just one primary member
 const DEFAULT_MEMBERS = [
-  { id: 'm1', name: 'You', color: '#0EA5E9', isPrimary: true, avatar: null },
-  { id: 'm2', name: 'Partner', color: '#F97316', isPrimary: false, avatar: null },
-  { id: 'm3', name: 'Child', color: '#22C55E', isPrimary: false, avatar: null }
+  { id: 'm1', name: 'You', color: '#0EA5E9', isPrimary: true, avatar: null }
 ];
 
 // Default settings
 const DEFAULT_SETTINGS = {
-  currency: 'USD',
+  currency: 'PHP',
+  timezone: 'Asia/Manila',
   monthStart: 1,
   theme: 'system', // 'light', 'dark', 'system'
   familyMode: true,
-  language: 'en-US'
+  language: 'en-US',
+  onboardingComplete: false
 };
 
 // Current date for demo data generation (module-level for both functions)
@@ -121,7 +122,7 @@ function generateDemoTransactions() {
         id: fmt.id(),
         memberId: member.id,
         categoryId: category.id,
-        amount: Math.round(amount * 100) / 100,
+        amount: -Math.round(amount * 100) / 100, // Negative for expenses
         date: date.toISOString().split('T')[0],
         note,
         createdAt: date.toISOString()
@@ -136,7 +137,7 @@ function generateDemoTransactions() {
   // Two months ago (full)
   addMonthTransactions(-2, 5000, 1.1);
 
-// Sort by date descending
+  // Sort by date descending
   return transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
@@ -173,24 +174,89 @@ function generateDemoGoals() {
   ];
 }
 
-const DEFAULT_DATA = {
+// Empty/blank default data for first-time users
+const EMPTY_DATA = {
   version: STORAGE_VERSION,
-  settings: DEFAULT_SETTINGS,
-  members: DEFAULT_MEMBERS,
-  categories: DEFAULT_CATEGORIES,
-  transactions: generateDemoTransactions(),
-  goals: generateDemoGoals()
+  settings: { ...DEFAULT_SETTINGS, onboardingComplete: false },
+  members: [...DEFAULT_MEMBERS],
+  categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+  transactions: [],
+  goals: [],
+  budgets: []
 };
 
+// Demo data (full featured)
+const DEMO_DATA = {
+  version: STORAGE_VERSION,
+  settings: { ...DEFAULT_SETTINGS, onboardingComplete: true },
+  members: [
+    { id: 'm1', name: 'You', color: '#0EA5E9', isPrimary: true, avatar: null },
+    { id: 'm2', name: 'Partner', color: '#F97316', isPrimary: false, avatar: null },
+    { id: 'm3', name: 'Child', color: '#22C55E', isPrimary: false, avatar: null }
+  ],
+  categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+  transactions: generateDemoTransactions(),
+  goals: generateDemoGoals(),
+  budgets: []
+};
+
+// Default data - now starts empty for better onboarding
+const DEFAULT_DATA = EMPTY_DATA;
+
 /**
- * Data module - handles all localStorage operations
+ * Data module - stores demo data in memory and account data through the API
  */
 export const Data = {
+  mode: 'local',
+  state: null,
+  revision: 0,
+  profileId: null,
+  saveQueue: Promise.resolve(),
+
+  startDemo() {
+    this.mode = 'demo';
+    this.revision = 0;
+    this.profileId = null;
+    this.state = JSON.parse(JSON.stringify(DEMO_DATA));
+    this.state.settings.currency = 'PHP';
+    this.state.settings.timezone = 'Asia/Manila';
+    this.state.transactions.forEach(transaction => {
+      transaction.visibility = 'shared';
+      transaction.source ||= 'Demo';
+    });
+    this.state.goals.forEach(goal => { goal.visibility = 'shared'; });
+    return this.state;
+  },
+
+  startAccount(snapshot, profileId = null) {
+    this.mode = 'account';
+    this.revision = Number(snapshot.revision) || 0;
+    this.profileId = profileId;
+    this.state = JSON.parse(JSON.stringify(snapshot));
+    return this.state;
+  },
+
+  stopDemo() {
+    if (this.mode === 'demo') {
+      this.state = null;
+      this.mode = 'local';
+    }
+  },
+
+  commit(state, result) {
+    const saved = this.save(state);
+    return saved instanceof Promise ? saved.then(() => result) : result;
+  },
+
   /**
-   * Load data from localStorage, seeding with defaults if empty
+   * Load the active in-memory state or legacy local data
    * @returns {object} Complete app state
    */
   load() {
+    if (this.mode === 'demo' || this.mode === 'account') {
+      if (!this.state) throw new Error('The active budget data has not been initialized.');
+      return JSON.parse(JSON.stringify(this.state));
+    }
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
@@ -209,11 +275,30 @@ export const Data = {
   },
 
   /**
-   * Save data to localStorage
+   * Save data to memory, the account API, or legacy local storage
    * @param {object} state - Complete app state
    * @returns {boolean} Success status
    */
   save(state) {
+    if (this.mode === 'demo') {
+      this.state = state;
+      return true;
+    }
+    if (this.mode === 'account') {
+      const snapshot = JSON.parse(JSON.stringify(state));
+      const save = this.saveQueue.then(async () => {
+        const response = await apiRequest('data', {
+          method: 'PUT',
+          body: { ...snapshot, revision: this.revision }
+        });
+        const canonical = response.snapshot || response.data || response;
+        this.state = JSON.parse(JSON.stringify(canonical));
+        this.revision = Number(canonical.revision) || this.revision + 1;
+        return true;
+      });
+      this.saveQueue = save.catch(() => {});
+      return save;
+    }
     try {
       const dataToSave = {
         ...state,
@@ -237,6 +322,10 @@ export const Data = {
    * @returns {object} Default data
    */
   reset() {
+    if (this.mode === 'demo') return this.startDemo();
+    if (this.mode === 'account') {
+      throw new Error('Account data cannot be reset from this browser action.');
+    }
     const data = JSON.parse(JSON.stringify(DEFAULT_DATA));
     this.save(data);
     return data;
@@ -270,19 +359,34 @@ export const Data = {
    * @returns {boolean} Success status
    */
   import(json) {
+    if (this.mode === 'account') {
+      const parsed = JSON.parse(json);
+      this.validateImport(parsed);
+      return apiRequest('data/import', { method: 'POST', body: { data: parsed } }).then(response => {
+        const canonical = response.snapshot || response.data || response;
+        this.state = JSON.parse(JSON.stringify(canonical));
+        this.revision = Number(canonical.revision) || this.revision + 1;
+        return true;
+      });
+    }
     try {
       const parsed = JSON.parse(json);
-      // Validate required fields
-      if (!parsed.settings || !parsed.categories || !parsed.members) {
-        throw new Error('Invalid data format');
-      }
+      this.validateImport(parsed);
       // Ensure version
       parsed.version = STORAGE_VERSION;
-      this.save(parsed);
-      return true;
+      return this.commit(parsed, true);
     } catch (e) {
       console.error('Import failed:', e);
       return false;
+    }
+  },
+
+  validateImport(parsed) {
+    if (!parsed || typeof parsed !== 'object' ||
+        !Array.isArray(parsed.transactions) || !Array.isArray(parsed.categories) ||
+        !Array.isArray(parsed.members) || !Array.isArray(parsed.goals) ||
+        !parsed.settings || typeof parsed.settings !== 'object') {
+      throw new Error('Invalid budget backup format.');
     }
   },
 
@@ -294,6 +398,52 @@ export const Data = {
 
   getCategory(id) {
     return this.load().categories.find(c => c.id === id);
+  },
+
+  getBudgets() {
+    return this.load().budgets || [];
+  },
+
+  setBudget(categoryId, amount, visibility = 'shared') {
+    if (visibility !== 'private') {
+      const data = this.load();
+      const category = data.categories.find(item => item.id === categoryId);
+      if (!category) return null;
+      category.budget = amount === '' ? null : amount;
+      data.budgets = (data.budgets || []).filter(budget =>
+        !(budget.categoryId === categoryId && budget.visibility === 'private' &&
+          (!budget.createdByProfileId || budget.createdByProfileId === this.profileId))
+      );
+      return this.commit(data, category);
+    }
+    const data = this.load();
+    data.budgets ||= [];
+    const existing = data.budgets.find(budget =>
+      budget.categoryId === categoryId &&
+      budget.visibility === 'private' &&
+      (!budget.createdByProfileId || budget.createdByProfileId === this.profileId)
+    );
+    if (amount === null || amount === undefined || amount === '') {
+      if (!existing) return true;
+      data.budgets = data.budgets.filter(budget => budget.id !== existing.id);
+      return this.commit(data, true);
+    }
+    if (existing) {
+      existing.amount = Number(amount);
+      return this.commit(data, existing);
+    }
+    const member = data.members.find(item => item.profileId === this.profileId) ||
+      data.members.find(item => item.isPrimary) || data.members[0];
+    const budget = {
+      id: fmt.id(),
+      categoryId,
+      amount: Number(amount),
+      visibility: 'private',
+      memberId: member?.id || null,
+      createdByProfileId: this.profileId
+    };
+    data.budgets.push(budget);
+    return this.commit(data, budget);
   },
 
   getCategoriesByType(type) {
@@ -312,8 +462,7 @@ export const Data = {
       order: data.categories.length + 1
     };
     data.categories.push(newCategory);
-    this.save(data);
-    return newCategory;
+    return this.commit(data, newCategory);
   },
 
   updateCategory(id, updates) {
@@ -321,8 +470,7 @@ export const Data = {
     const index = data.categories.findIndex(c => c.id === id);
     if (index === -1) return null;
     data.categories[index] = { ...data.categories[index], ...updates };
-    this.save(data);
-    return data.categories[index];
+    return this.commit(data, data.categories[index]);
   },
 
   deleteCategory(id) {
@@ -335,8 +483,7 @@ export const Data = {
     data.categories = data.categories.filter(c => c.id !== id);
     // Reorder remaining
     data.categories.forEach((c, i) => { c.order = i + 1; });
-    this.save(data);
-    return true;
+    return this.commit(data, true);
   },
 
   reorderCategories(categoryIds) {
@@ -350,8 +497,7 @@ export const Data = {
     const existingIds = new Set(categoryIds);
     data.categories.filter(c => !existingIds.has(c.id)).forEach(c => reordered.push({ ...c, order: reordered.length + 1 }));
     data.categories = reordered;
-    this.save(data);
-    return true;
+    return this.commit(data, true);
   },
 
   // ==================== TRANSACTIONS ====================
@@ -361,12 +507,35 @@ export const Data = {
   },
 
   getTransaction(id) {
-    return this.load().transactions.find(t => t.id === id);
+    const seriesId = id.split('::', 1)[0];
+    return this.load().transactions.find(t => t.id === seriesId);
   },
 
   getTransactionsByMonth(monthKey, monthStart = 1) {
     const data = this.load();
-    return data.transactions.filter(t => dateUtils.inMonth(t.date, monthKey, monthStart));
+    const [periodYear, periodMonth] = monthKey.split('-').map(Number);
+    return data.transactions.flatMap(transaction => {
+      if (!transaction.repeatMonthly) {
+        return dateUtils.inMonth(transaction.date, monthKey, monthStart) ? [transaction] : [];
+      }
+
+      const [, , day] = transaction.date.split('-').map(Number);
+      const monthOffset = day < monthStart ? 1 : 0;
+      const occurrenceMonth = new Date(Date.UTC(periodYear, periodMonth - 1 + monthOffset, 1));
+      const year = occurrenceMonth.getUTCFullYear();
+      const month = occurrenceMonth.getUTCMonth();
+      const occurrenceDay = Math.min(day, new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+      const occurrenceDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(occurrenceDay).padStart(2, '0')}`;
+      if (occurrenceDate < transaction.date || !dateUtils.inMonth(occurrenceDate, monthKey, monthStart)) return [];
+
+      return [{
+        ...transaction,
+        id: occurrenceDate === transaction.date ? transaction.id : `${transaction.id}::${occurrenceDate}`,
+        date: occurrenceDate,
+        recurringSourceId: transaction.id,
+        isRecurringOccurrence: occurrenceDate !== transaction.date
+      }];
+    });
   },
 
   getTransactionsByMember(memberId) {
@@ -387,33 +556,35 @@ export const Data = {
       categoryId: transaction.categoryId,
       amount: Number(transaction.amount),
       date: transaction.date,
+      source: transaction.source || '',
       note: transaction.note || '',
+      repeatMonthly: Boolean(transaction.repeatMonthly),
+      visibility: transaction.visibility === 'private' ? 'private' : 'shared',
       createdAt: new Date().toISOString()
     };
     data.transactions.unshift(newTransaction); // Add to beginning (newest first)
-    this.save(data);
-    return newTransaction;
+    return this.commit(data, newTransaction);
   },
 
   updateTransaction(id, updates) {
     const data = this.load();
-    const index = data.transactions.findIndex(t => t.id === id);
+    const seriesId = id.split('::', 1)[0];
+    const index = data.transactions.findIndex(t => t.id === seriesId);
     if (index === -1) return null;
     data.transactions[index] = { ...data.transactions[index], ...updates };
-    this.save(data);
-    return data.transactions[index];
+    return this.commit(data, data.transactions[index]);
   },
 
   deleteTransaction(id) {
     const data = this.load();
-    data.transactions = data.transactions.filter(t => t.id !== id);
-    this.save(data);
-    return true;
+    const seriesId = id.split('::', 1)[0];
+    data.transactions = data.transactions.filter(t => t.id !== seriesId);
+    return this.commit(data, true);
   },
 
   // Get monthly totals by category
   getCategoryTotals(monthKey, monthStart = 1) {
-    const transactions = this.getTransactionsByMonth(monthKey, monthStart);
+    const transactions = this.getTransactionsByMonth(monthKey, monthStart).filter(t => t.visibility !== 'private');
     const totals = {};
     transactions.forEach(t => {
       if (!totals[t.categoryId]) {
@@ -430,7 +601,7 @@ export const Data = {
 
   // Get monthly income/expense totals
   getIncomeExpense(monthKey, monthStart = 1) {
-    const transactions = this.getTransactionsByMonth(monthKey, monthStart);
+    const transactions = this.getTransactionsByMonth(monthKey, monthStart).filter(t => t.visibility !== 'private');
     let income = 0;
     let expense = 0;
     transactions.forEach(t => {
@@ -442,7 +613,7 @@ export const Data = {
 
   // Get monthly totals by member
   getMemberTotals(monthKey, monthStart = 1) {
-    const transactions = this.getTransactionsByMonth(monthKey, monthStart);
+    const transactions = this.getTransactionsByMonth(monthKey, monthStart).filter(t => t.visibility !== 'private');
     const totals = {};
     transactions.forEach(t => {
       if (!totals[t.memberId]) {
@@ -480,11 +651,11 @@ export const Data = {
       current: Number(goal.current) || 0,
       deadline: goal.deadline,
       memberId: goal.memberId,
+      visibility: goal.visibility === 'private' ? 'private' : 'shared',
       createdAt: new Date().toISOString()
     };
     data.goals.push(newGoal);
-    this.save(data);
-    return newGoal;
+    return this.commit(data, newGoal);
   },
 
   updateGoal(id, updates) {
@@ -492,15 +663,13 @@ export const Data = {
     const index = data.goals.findIndex(g => g.id === id);
     if (index === -1) return null;
     data.goals[index] = { ...data.goals[index], ...updates };
-    this.save(data);
-    return data.goals[index];
+    return this.commit(data, data.goals[index]);
   },
 
   deleteGoal(id) {
     const data = this.load();
     data.goals = data.goals.filter(g => g.id !== id);
-    this.save(data);
-    return true;
+    return this.commit(data, true);
   },
 
   // Add progress to goal
@@ -509,8 +678,7 @@ export const Data = {
     const goal = data.goals.find(g => g.id === id);
     if (!goal) return null;
     goal.current = Math.min(goal.target, goal.current + Number(amount));
-    this.save(data);
-    return goal;
+    return this.commit(data, goal);
   },
 
   // ==================== MEMBERS ====================
@@ -537,8 +705,7 @@ export const Data = {
       avatar: member.avatar || null
     };
     data.members.push(newMember);
-    this.save(data);
-    return newMember;
+    return this.commit(data, newMember);
   },
 
   updateMember(id, updates) {
@@ -553,8 +720,7 @@ export const Data = {
       }
     }
     data.members[index] = { ...data.members[index], ...updates };
-    this.save(data);
-    return data.members[index];
+    return this.commit(data, data.members[index]);
   },
 
   deleteMember(id) {
@@ -571,8 +737,7 @@ export const Data = {
       throw new Error('Cannot delete member with existing data');
     }
     data.members = data.members.filter(m => m.id !== id);
-    this.save(data);
-    return true;
+    return this.commit(data, true);
   },
 
   // ==================== SETTINGS ====================
@@ -584,8 +749,7 @@ export const Data = {
   updateSettings(updates) {
     const data = this.load();
     data.settings = { ...data.settings, ...updates };
-    this.save(data);
-    return data.settings;
+    return this.commit(data, data.settings);
   },
 
   // ==================== COMPUTED ====================
@@ -634,7 +798,7 @@ export const Data = {
    */
   getInsightsData(months = 6, monthStart = 1) {
     const data = this.load();
-    const monthKeys = fmt.monthKeys(months, monthStart).reverse(); // Oldest first
+    const monthKeys = fmt.monthKeys(months, monthStart, data.settings.timezone || 'Asia/Manila').reverse(); // Oldest first
     const categories = this.getCategories();
     const expenseCategories = categories.filter(c => c.type === 'expense');
     const members = this.getMembers();
@@ -688,6 +852,9 @@ export const Data = {
    * @returns {object} Usage info
    */
   getStorageInfo() {
+    if (this.mode !== 'local') {
+      return { used: 0, quota: 0, percent: 0, available: 0 };
+    }
     try {
       const data = localStorage.getItem(STORAGE_KEY);
       const used = data ? new Blob([data]).size : 0;

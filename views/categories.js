@@ -2,7 +2,7 @@
  * Categories View - Manage income/expense categories
  */
 
-import { fmt, dom } from '../utils.js';
+import { fmt, dom, escapeHTML } from '../utils.js';
 import { Modal } from '../components/modal.js';
 import { Toast } from '../components/toast.js';
 import { Data } from '../data.js';
@@ -35,25 +35,56 @@ export class CategoriesView {
   _getHTML(categories, catTotals) {
     const expenseCategories = categories.filter(c => c.type === 'expense');
     const incomeCategories = categories.filter(c => c.type === 'income');
+    const hasData = categories.length > 0 || expenseCategories.length > 0 || incomeCategories.length > 0;
+    const canManage = Data.mode !== 'account' || this.app.currentRole === 'Owner';
 
     return `
       <div class="space-y-6" data-view="categories">
+        <!-- Empty State - Show when no data at all -->
+        ${!hasData ? `
+          <div class="empty-state h-full flex items-center justify-center p-12" data-empty-state="categories">
+            <div class="text-center space-y-6">
+              <div class="w-24 h-24 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                <i data-lucide="tag" class="w-12 h-12 text-primary"></i>
+              </div>
+              <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">No Categories Yet</h2>
+                <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto">No income or expense categories. Create your first category to start tracking your spending.</p>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                ${canManage ? `<button class="btn btn-primary btn-lg" data-action="add-expense-category" data-tour="add-category" title="Click to add your first expense category (shortcut: C)">
+                  <i data-lucide="plus" class="w-5 h-5"></i>
+                  <span>Add Expense Category</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" data-action="add-income-category" data-tour="add-category" title="Click to add your first income category">
+                  <i data-lucide="plus" class="w-5 h-5"></i>
+                  <span>Add Income Category</span>
+                </button>` : ''}
+              </div>
+              <div class="text-xs text-slate-400 space-y-1 pt-4 border-t border-slate-200 w-full max-w-md">
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">C</kbd> Add Category &nbsp; <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">T</kbd> Add Transaction</p>
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">?</kbd> Press for guided tour</p>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 class="text-2xl font-black text-slate-900 dark:text-slate-100">Categories</h1>
             <p class="text-slate-500 dark:text-slate-400 mt-1">Manage your income and expense categories</p>
           </div>
-          <div class="flex gap-3">
-            <button class="btn btn-primary" data-action="add-expense-category">
+          ${canManage ? `<div class="flex gap-3">
+            <button class="btn btn-primary" data-action="add-expense-category" data-tour="add-category" title="Add your first expense category (shortcut: C)">
               <i data-lucide="plus" class="w-4 h-4"></i>
               Add Expense Category
             </button>
-            <button class="btn btn-secondary" data-action="add-income-category">
+            <button class="btn btn-secondary" data-action="add-income-category" data-tour="add-category" title="Add your first income category">
               <i data-lucide="plus" class="w-4 h-4"></i>
               Add Income Category
             </button>
-          </div>
+          </div>` : ''}
         </div>
 
         <!-- Expense Categories -->
@@ -70,9 +101,9 @@ export class CategoriesView {
           </div>
           ${expenseCategories.length === 0 ? `
             <div class="p-8 text-center empty-state">
-              <i data-lucide="tag" class="w-12 h-12 mx-auto mb-2 opacity-30"></i>
-              <p>No expense categories yet</p>
-              <button class="btn btn-primary mt-3" data-action="add-expense-category">Add First Category</button>
+              <i data-lucide="plus" class="w-12 h-12 mx-auto mb-4 text-slate-400"></i>
+              <p class="text-slate-500 text-center">Add your first expense category</p>
+              ${canManage ? '<button class="btn btn-primary mt-3" data-action="add-expense-category">Add First Category</button>' : ''}
             </div>
           ` : ''}
         </section>
@@ -89,24 +120,24 @@ export class CategoriesView {
           <div class="divide-y divide-slate-200" id="income-categories">
             ${incomeCategories.map(cat => this._renderCategoryRow(cat, catTotals)).join('')}
           </div>
-          ${incomeCategories.length === 0 ? `
+                    ${incomeCategories.length === 0 ? `
             <div class="p-8 text-center empty-state">
-              <i data-lucide="tag" class="w-12 h-12 mx-auto mb-2 opacity-30"></i>
-              <p>No income categories yet</p>
-              <button class="btn btn-primary mt-3" data-action="add-income-category">Add First Category</button>
+              <i data-lucide="plus" class="w-12 h-12 mx-auto mb-4 text-slate-400"></i>
+              <p class="text-slate-500 text-center">Add your first income category</p>
+              ${canManage ? '<button class="btn btn-primary mt-3" data-action="add-income-category">Add First Category</button>' : ''}
             </div>
           ` : ''}
         </section>
 
         <!-- Reorder Notice -->
-        <div class="card bg-amber-50 border-amber-200">
+        ${canManage ? `<div class="card bg-amber-50 border-amber-200">
           <div class="p-6">
             <div class="flex items-start gap-3">
               <i data-lucide="info" class="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0"></i>
               <div>
                 <p class="font-medium text-amber-900">Drag to Reorder</p>
                 <p class="text-sm text-amber-700 mt-1">Categories appear in this order throughout the app. Drag the handle to reorder.</p>
-              </div>
+              </div>` : ''}
             </div>
           </div>
         </div>
@@ -126,17 +157,18 @@ export class CategoriesView {
     const hasBudget = cat.budget !== null && cat.budget !== undefined;
     const percent = hasBudget ? fmt.percent(amount, cat.budget) : 0;
     const statusClass = hasBudget && percent >= 100 ? 'red' : hasBudget && percent >= 80 ? 'amber' : 'green';
+    const canManage = Data.mode !== 'account' || this.app.currentRole === 'Owner';
 
     return `
-      <div class="category-row p-4 flex items-center gap-4 hover:bg-slate-50 transition-colors" data-category-id="${cat.id}" draggable="true">
-        <button class="drag-handle btn btn-ghost btn-icon p-1 text-slate-400 hover:text-slate-600" aria-label="Drag to reorder" title="Drag to reorder">
+      <div class="category-row p-4 flex items-center gap-4 hover:bg-slate-50 transition-colors" data-category-id="${escapeHTML(cat.id)}" ${canManage ? 'draggable="true"' : ''}>
+        ${canManage ? `<button class="drag-handle btn btn-ghost btn-icon p-1 text-slate-400 hover:text-slate-600" aria-label="Drag to reorder" title="Drag to reorder">
           <i data-lucide="grip-vertical" class="w-5 h-5"></i>
-        </button>
-        <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background: ${cat.color}20;">
-          <i data-lucide="${cat.icon}" class="w-5 h-5" style="color: ${cat.color};"></i>
+        </button>` : ''}
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background: ${escapeHTML(cat.color)}20;">
+          <i data-lucide="${escapeHTML(cat.icon)}" class="w-5 h-5" style="color: ${escapeHTML(cat.color)};"></i>
         </div>
         <div class="flex-1 min-w-0">
-          <p class="font-medium text-slate-900 dark:text-slate-100 truncate">${cat.name}</p>
+          <p class="font-medium text-slate-900 dark:text-slate-100 truncate">${escapeHTML(cat.name)}</p>
           <div class="flex items-center gap-3 text-sm text-slate-500 mt-0.5">
             ${hasBudget ? `
               <span>Budget: ${this.app.formatCurrency(cat.budget)}</span>
@@ -150,14 +182,14 @@ export class CategoriesView {
             <span>${isExpense ? 'Spent' : 'Earned'}: ${this.app.formatCurrency(amount)}</span>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button class="btn btn-ghost btn-icon btn-sm" data-action="edit-category" data-category-id="${cat.id}" aria-label="Edit ${cat.name}">
+        ${canManage ? `<div class="flex items-center gap-2">
+          <button class="btn btn-ghost btn-icon btn-sm" data-action="edit-category" data-category-id="${escapeHTML(cat.id)}" aria-label="Edit ${escapeHTML(cat.name)}">
             <i data-lucide="edit-2" class="w-4 h-4"></i>
           </button>
-          <button class="btn btn-ghost btn-icon btn-sm text-red-500 hover:bg-red-50" data-action="delete-category" data-category-id="${cat.id}" aria-label="Delete ${cat.name}">
+          <button class="btn btn-ghost btn-icon btn-sm text-red-500 hover:bg-red-50" data-action="delete-category" data-category-id="${escapeHTML(cat.id)}" aria-label="Delete ${escapeHTML(cat.name)}">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
-        </div>
+        </div>` : ''}
       </div>
     `;
   }
@@ -188,7 +220,9 @@ export class CategoriesView {
     });
 
     // Drag and drop reordering
-    this._setupDragAndDrop(container);
+    if (Data.mode !== 'account' || this.app.currentRole === 'Owner') {
+      this._setupDragAndDrop(container);
+    }
 
     // Re-initialize Lucide icons
     if (window.lucide) {
@@ -247,7 +281,7 @@ export class CategoriesView {
    * Reorder categories
    * @private
    */
-  _reorderCategories(draggedId, targetId) {
+  async _reorderCategories(draggedId, targetId) {
     const categories = Data.getCategories();
     const draggedIndex = categories.findIndex(c => c.id === draggedId);
     const targetIndex = categories.findIndex(c => c.id === targetId);
@@ -261,9 +295,14 @@ export class CategoriesView {
 
     // Update order
     const categoryIds = categories.map(c => c.id);
-    Data.reorderCategories(categoryIds);
-    Toast.success('Categories reordered');
-    this.refresh();
+    try {
+      await Data.reorderCategories(categoryIds);
+      Toast.success('Categories reordered');
+      this.refresh();
+    } catch (error) {
+      Toast.error(error.message || 'Could not reorder categories.');
+      this.refresh();
+    }
   }
 
   /**
@@ -271,6 +310,10 @@ export class CategoriesView {
    * @param {string} type - 'expense' or 'income'
    */
   openAddModal(type) {
+    if (Data.mode === 'account' && this.app.currentRole !== 'Owner') {
+      Toast.error('Only the household owner can manage categories.');
+      return;
+    }
     this._openCategoryModal(type, null);
   }
 
@@ -279,6 +322,10 @@ export class CategoriesView {
    * @param {string} id - Category ID
    */
   openEditModal(id) {
+    if (Data.mode === 'account' && this.app.currentRole !== 'Owner') {
+      Toast.error('Only the household owner can manage categories.');
+      return;
+    }
     const category = Data.getCategory(id);
     if (category) {
       this._openCategoryModal(category.type, id);
@@ -329,19 +376,19 @@ export class CategoriesView {
         <div class="modal-body space-y-4 max-h-[70vh] overflow-y-auto">
           <div>
             <label for="cat-name" class="form-label">Name</label>
-            <input type="text" id="cat-name" name="name" class="form-input" value="${defaultName}" required placeholder="e.g., ${type === 'expense' ? 'Groceries' : 'Freelance'}" maxlength="30" aria-label="Category name">
+            <input type="text" id="cat-name" name="name" class="form-input" value="${escapeHTML(defaultName)}" required placeholder="e.g., ${type === 'expense' ? 'Groceries' : 'Freelance'}" maxlength="30" aria-label="Category name">
           </div>
 
           <div>
             <label class="form-label">Icon</label>
             <div class="icon-picker" id="icon-picker" role="listbox" aria-label="Select icon">
               ${icons.map(icon => `
-                <button type="button" class="icon-option ${defaultIcon === icon ? 'selected' : ''}" data-icon="${icon}" role="option" aria-selected="${defaultIcon === icon}" aria-label="${icon}">
+                <button type="button" class="icon-option ${defaultIcon === icon ? 'selected' : ''}" data-icon="${escapeHTML(icon)}" role="option" aria-selected="${defaultIcon === icon}" aria-label="${escapeHTML(icon)}">
                   <i data-lucide="${icon}" class="w-5 h-5"></i>
                 </button>
               `).join('')}
             </div>
-            <input type="hidden" name="icon" id="cat-icon" value="${defaultIcon}">
+            <input type="hidden" name="icon" id="cat-icon" value="${escapeHTML(defaultIcon)}">
           </div>
 
           <div>
@@ -351,7 +398,7 @@ export class CategoriesView {
                 <button type="button" class="color-option ${defaultColor === color ? 'selected' : ''}" data-color="${color}" role="option" aria-selected="${defaultColor === color}" aria-label="${color}" style="background: ${color};"></button>
               `).join('')}
             </div>
-            <input type="hidden" name="color" id="cat-color" value="${defaultColor}">
+            <input type="hidden" name="color" id="cat-color" value="${escapeHTML(defaultColor)}">
           </div>
 
           ${type === 'expense' ? `
@@ -415,7 +462,7 @@ export class CategoriesView {
    * Save category from modal form
    * @private
    */
-  _saveCategory(form, type, editId) {
+  async _saveCategory(form, type, editId) {
     const formData = new FormData(form);
     const categoryData = {
       name: formData.get('name').trim(),
@@ -431,19 +478,21 @@ export class CategoriesView {
       return;
     }
 
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
     try {
       if (editId) {
-        Data.updateCategory(editId, categoryData);
+        await Data.updateCategory(editId, categoryData);
         Toast.success('Category updated');
       } else {
-        Data.addCategory(categoryData);
+        await Data.addCategory(categoryData);
         Toast.success('Category added');
       }
       Modal.close();
       this.refresh();
     } catch (e) {
-      console.error('Save failed:', e);
-      Toast.error('Failed to save category');
+      Toast.error(e.message || 'Failed to save category');
+      submit.disabled = false;
     }
   }
 
@@ -471,7 +520,14 @@ export class CategoriesView {
       if (!confirmed) return;
 
       // Delete transactions first
-      transactions.forEach(t => Data.deleteTransaction(t.id));
+      try {
+        for (const transaction of transactions) {
+          await Data.deleteTransaction(transaction.id);
+        }
+      } catch (error) {
+        Toast.error(error.message || 'Could not delete the category transactions.');
+        return;
+      }
     } else {
       const confirmed = await Modal.confirm(
         `Delete "${category.name}"? This cannot be undone.`,
@@ -487,7 +543,7 @@ export class CategoriesView {
     }
 
     try {
-      Data.deleteCategory(id);
+      await Data.deleteCategory(id);
       Toast.success('Category deleted');
       this.refresh();
     } catch (e) {

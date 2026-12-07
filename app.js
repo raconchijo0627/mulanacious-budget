@@ -4,11 +4,14 @@
  */
 
 import { Data } from './data.js';
+import { apiRequest } from './api-client.js';
 import { Router } from './router.js';
 import { Modal } from './components/modal.js';
 import { Toast } from './components/toast.js';
 import { Charts } from './components/charts.js';
-import { fmt, dom } from './utils.js';
+import { Onboarding } from './components/onboarding.js';
+import { renderProfileChooser } from './components/profile-chooser.js';
+import { fmt, dom, dateUtils } from './utils.js';
 
 // Import all views
 import { DashboardView } from './views/dashboard.js';
@@ -40,43 +43,54 @@ const App = {
 
   /** DOM elements */
   elements: {},
+  isDemo: false,
+  workspaceStarted: false,
+  profiles: [],
+  currentProfile: null,
+  currentRole: null,
+  households: [],
+  householdMembers: [],
+  pendingInvites: [],
 
   /** Data module reference */
   Data,
+
+  /** Router module reference */
+  Router,
 
   /**
    * Initialize the application
    */
   async init() {
-    // Initialize components
     Toast.init();
     Charts.init();
     Modal.init();
-
-    // Cache DOM elements
     this._cacheElements();
 
-    // Initialize views
-    this._initViews();
-
-    // Set up router
-    Router.init((viewName) => this._onRouteChange(viewName));
-
-    // Set up event listeners
-    this._setupEventListeners();
-
-    // Apply theme
-    this._applyTheme();
-
-    // Initialize Lucide icons
-    if (window.lucide) {
-      window.lucide.createIcons();
+    this.isDemo = new URLSearchParams(location.search).get('demo') === '1';
+    if (this.isDemo) {
+      Data.startDemo();
+      await this._startWorkspace();
+      return;
     }
 
-    // Check storage quota
-    this._checkStorageQuota();
-
-    console.log('Family Budget Tracker initialized');
+    try {
+      const session = await apiRequest('auth/session');
+      if (!session.authenticated) {
+        location.replace('account.html');
+        return;
+      }
+      if (session.needsProfileSelection) {
+        const { profiles } = await apiRequest('profiles');
+        this._showProfileChooser(profiles);
+        return;
+      }
+      const { snapshot } = await apiRequest('data');
+      Data.startAccount(snapshot, session.currentProfileId);
+      await this._startWorkspace();
+    } catch (error) {
+      this._showStartupError(error);
+    }
   },
 
   /**
@@ -86,12 +100,170 @@ const App = {
   _cacheElements() {
     this.elements = {
       viewContainer: document.getElementById('view-container'),
+      appContext: document.getElementById('app-context'),
+      main: document.getElementById('main'),
       sidebar: document.getElementById('sidebar'),
       mobileMenuBtn: document.getElementById('mobile-menu-btn'),
+      mobileHeader: document.getElementById('mobile-header'),
       mobileNav: document.getElementById('mobile-nav'),
+      mobileFooter: document.getElementById('mobile-footer'),
       navLinks: document.querySelectorAll('[data-view]'),
       tabItems: document.querySelectorAll('.tab-item')
     };
+  },
+
+  async _startWorkspace() {
+    this._showWorkspaceChrome();
+    if (this.isDemo) this._renderDemoControls();
+    else await this._loadAccountControls();
+    const settings = Data.getSettings();
+    this.currentMonthKey = dateUtils.monthKeyForToday(settings.timezone || 'Asia/Manila', settings.monthStart || 1);
+    this._initViews();
+    if (!this.workspaceStarted) {
+      Router.init((viewName) => this._onRouteChange(viewName));
+      this._setupEventListeners();
+      this.workspaceStarted = true;
+    } else {
+      this._onRouteChange(this.currentViewName);
+    }
+    this._applyTheme();
+    if (window.lucide) window.lucide.createIcons();
+    Onboarding.init();
+    document.title = 'Mulanacious Budget';
+  },
+
+  _showProfileChooser(profiles) {
+    this._hideWorkspaceChrome();
+    renderProfileChooser(this.elements.viewContainer, profiles, async () => {
+      const session = await apiRequest('auth/session');
+      const { snapshot } = await apiRequest('data');
+      Data.startAccount(snapshot, session.currentProfileId);
+      this.isDemo = false;
+      await this._startWorkspace();
+    });
+  },
+
+  _renderDemoControls() {
+    this.elements.appContext.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm font-semibold text-amber-700 dark:text-amber-300">
+          <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Demo Mode</span>
+          <span class="font-normal text-slate-500 ml-2">Changes stay in memory and reset when you leave.</span>
+        </p>
+        <a href="index.html" class="btn btn-secondary btn-sm">Exit demo</a>
+      </div>
+    `;
+  },
+
+  _showWorkspaceChrome() {
+    [this.elements.sidebar, this.elements.mobileHeader, this.elements.mobileFooter].forEach(element => {
+      if (element) element.hidden = false;
+    });
+    this.elements.main?.classList.add('lg:ml-72');
+    this.elements.appContext?.classList.remove('hidden');
+    this.elements.viewContainer?.classList.add('app-view-container');
+  },
+
+  _hideWorkspaceChrome() {
+    [this.elements.sidebar, this.elements.mobileHeader, this.elements.mobileFooter].forEach(element => {
+      if (element) element.hidden = true;
+    });
+    this.elements.main?.classList.remove('lg:ml-72');
+    this.elements.appContext?.classList.add('hidden');
+    this.elements.viewContainer?.classList.remove('app-view-container');
+  },
+
+  _showStartupError(error) {
+    this._hideWorkspaceChrome();
+    this.elements.viewContainer.innerHTML = `
+      <section class="card max-w-xl mx-auto p-7 sm:p-10 text-center">
+        <h1 class="text-2xl font-bold mb-3">We couldn’t open your budget</h1>
+        <p class="text-slate-500 mb-6" role="alert"></p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" class="btn btn-primary" id="retry-startup">Try again</button>
+          <a class="btn btn-secondary" href="account.html">Back to account</a>
+        </div>
+      </section>
+    `;
+    this.elements.viewContainer.querySelector('[role="alert"]').textContent =
+      error.message || 'Check your connection and try again.';
+    this.elements.viewContainer.querySelector('#retry-startup').addEventListener('click', () => location.reload());
+  },
+
+  async _loadAccountControls() {
+    try {
+      const [{ profiles }, { households }] = await Promise.all([
+        apiRequest('profiles'),
+        apiRequest('households')
+      ]);
+      const session = await apiRequest('auth/session');
+      const activeProfile = profiles.find(profile => profile.id === session.currentProfileId);
+      this.profiles = profiles;
+      this.currentProfile = activeProfile || null;
+      this.households = households;
+      this.currentRole = households.find(household => household.isCurrent)?.role || null;
+      if (this.currentRole === 'Owner') {
+        const [membersResult, invitesResult] = await Promise.all([
+          apiRequest('households/members'),
+          apiRequest('households/invites')
+        ]);
+        this.householdMembers = membersResult.members;
+        this.pendingInvites = invitesResult.invites;
+      } else {
+        this.householdMembers = [];
+        this.pendingInvites = [];
+      }
+      const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+      this.elements.appContext.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="sr-only" for="household-select">Active household</label>
+          <select id="household-select" class="form-select max-w-xs" aria-label="Active household">
+            ${households.map(household => `<option value="${escapeHTML(household.id)}" ${household.isCurrent ? 'selected' : ''}>${escapeHTML(household.name)} · ${escapeHTML(household.role)}</option>`).join('')}
+          </select>
+          <span class="text-sm text-slate-500">Profile: <strong class="text-slate-800 dark:text-slate-100">${escapeHTML(activeProfile?.name || 'Profile')}</strong></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="switch-profile">Switch profile</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="log-out">Log out</button>
+        </div>
+      `;
+      this.elements.appContext.querySelector('#household-select').addEventListener('change', async event => {
+        event.currentTarget.disabled = true;
+        try {
+          await apiRequest('households/switch', {
+            method: 'POST',
+            body: { householdId: event.currentTarget.value }
+          });
+          const { profiles: availableProfiles } = await apiRequest('profiles');
+          this._showProfileChooser(availableProfiles);
+        } catch (error) {
+          Toast.error(error.message || 'Could not switch households.');
+          event.currentTarget.disabled = false;
+        }
+      });
+      this.elements.appContext.querySelector('#switch-profile').addEventListener('click', async event => {
+        event.currentTarget.disabled = true;
+        try {
+          await apiRequest('profiles/clear-selection', { method: 'POST', body: {} });
+          this._showProfileChooser(profiles);
+        } catch (error) {
+          Toast.error(error.message || 'Could not switch profiles.');
+          event.currentTarget.disabled = false;
+        }
+      });
+      this.elements.appContext.querySelector('#log-out').addEventListener('click', async event => {
+        event.currentTarget.disabled = true;
+        try {
+          await apiRequest('auth/logout', { method: 'POST', body: {} });
+          location.replace('account.html');
+        } catch (error) {
+          Toast.error(error.message || 'Could not log out.');
+          event.currentTarget.disabled = false;
+        }
+      });
+    } catch (error) {
+      Toast.error(error.message || 'Could not load household controls.');
+    }
   },
 
   /**
@@ -215,7 +387,7 @@ const App = {
       categories: 'Categories',
       settings: 'Settings'
     };
-    document.title = `${titles[viewName] || 'Family Budget Tracker'} | Family Budget`;
+    document.title = `${titles[viewName] || 'Mulanacious Budget'} | Mulanacious Budget`;
   },
 
   /**
@@ -298,27 +470,60 @@ const App = {
    * @private
    */
   _handleKeyboardShortcuts(e) {
+    if (Modal._currentModal) return;
+
+    const activeElement = document.activeElement;
+    const isEditing = activeElement.isContentEditable ||
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeElement.tagName);
+
+    if (isEditing) return;
+
     // Ctrl/Cmd + K: Quick add transaction
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      if (this.currentViewName !== 'transactions') {
-        Router.go('transactions');
-      }
-      // View will handle opening add modal
-      setTimeout(() => {
-        if (this.currentView && typeof this.currentView.openAddModal === 'function') {
-          this.currentView.openAddModal();
-        }
-      }, 100);
+      this.showAddTransactionModal();
+      return;
     }
 
-    // Escape: Close modals
-    if (e.key === 'Escape') {
-      Modal.close();
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // T: Add a transaction
+    if (e.key.toLowerCase() === 't') {
+      this.showAddTransactionModal();
+      return;
+    }
+
+    // G: Create a savings goal
+    if (e.key.toLowerCase() === 'g') {
+      this.Router.go('goals');
+      setTimeout(() => this.currentView?.openAddModal?.(), 100);
+      return;
+    }
+
+    // B: Open budgets
+    if (e.key.toLowerCase() === 'b') {
+      this.Router.go('budgets');
+      return;
+    }
+
+    // ?: Restart the guided tour
+    if (e.key === '?') {
+      Onboarding.start();
+      return;
+    }
+
+    if (e.key === 'ArrowLeft') {
+      this.prevMonth();
+      return;
+    }
+
+    if (e.key === 'ArrowRight') {
+      this.nextMonth();
+      return;
     }
 
     // Number keys 1-7: Quick navigation (when not in input)
-    if (e.key >= '1' && e.key <= '7' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+    if (e.key >= '1' && e.key <= '7') {
       const views = ['dashboard', 'transactions', 'budgets', 'goals', 'insights', 'categories', 'settings'];
       const index = parseInt(e.key) - 1;
       if (views[index]) {
@@ -375,15 +580,16 @@ const App = {
 
   /**
    * Show add transaction modal
+   * @param {'income'|'expense'} [type='expense'] - Initial transaction type
    */
-  showAddTransactionModal() {
-    if (this.currentView && typeof this.currentView.openAddModal === 'function') {
-      this.currentView.openAddModal();
+  showAddTransactionModal(type = 'expense') {
+    if (this.currentViewName === 'transactions' && this.currentView && typeof this.currentView.openAddModal === 'function') {
+      this.currentView.openAddModal(type);
     } else {
       Router.go('transactions');
       setTimeout(() => {
         if (this.currentView && typeof this.currentView.openAddModal === 'function') {
-          this.currentView.openAddModal();
+          this.currentView.openAddModal(type);
         }
       }, 100);
     }
@@ -416,7 +622,7 @@ const App = {
   async importData(file) {
     try {
       const text = await file.text();
-      const success = Data.import(text);
+      const success = await Data.import(text);
       if (success) {
         Toast.success('Data imported successfully');
         // Reload all views
@@ -528,6 +734,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Make App available globally for debugging and inline handlers
 window.App = App;
+
+// Make Onboarding available globally
+window.Onboarding = Onboarding;
 
 // Export for modules
 export default App;

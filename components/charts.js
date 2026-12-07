@@ -500,14 +500,21 @@ export const Charts = {
     this._instances.forEach((chart, canvas) => {
       chart.destroy();
     });
-    this._instances = new WeakMap();
+    this._instances = new Map();
   },
 
   /**
    * Resize all charts
    */
   resizeAll() {
-    this._instances.forEach(chart => chart.resize());
+    this._instances.forEach((chart, canvas) => {
+      if (!canvas.isConnected) {
+        this._instances.delete(canvas);
+        return;
+      }
+
+      chart.resize();
+    });
   },
 
   /**

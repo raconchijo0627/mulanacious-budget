@@ -2,7 +2,7 @@
  * Goals View - Savings goals with progress rings
  */
 
-import { fmt, dom, dateUtils } from '../utils.js';
+import { fmt, dom, dateUtils, escapeHTML } from '../utils.js';
 import { Modal } from '../components/modal.js';
 import { Toast } from '../components/toast.js';
 import { Data } from '../data.js';
@@ -38,19 +38,49 @@ export class GoalsView {
     const members = Data.getMembers();
     const activeGoals = goals.filter(g => g.current < g.target);
     const completedGoals = goals.filter(g => g.current >= g.target);
+    const hasData = goals.length > 0;
+    const canCreate = Data.mode !== 'account' || this.app.currentRole !== 'Viewer';
 
     return `
       <div class="space-y-6" data-view="goals">
+        <!-- Empty State - Show when no data at all -->
+        ${!hasData ? `
+          <div class="empty-state h-full flex items-center justify-center p-12" data-empty-state="goals">
+            <div class="text-center space-y-6">
+              <div class="w-24 h-24 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                <i data-lucide="flag" class="w-12 h-12 text-primary"></i>
+              </div>
+              <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">No Savings Goals Yet</h2>
+                <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto">No savings goals created. Start by creating a goal for a big purchase or emergency fund.</p>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                ${canCreate ? `<button class="btn btn-primary btn-lg" data-action="add-goal" data-tour="add-goal" title="Click to create your first savings goal (shortcut: G)">
+                  <i data-lucide="plus" class="w-5 h-5"></i>
+                  <span>Create Your First Goal</span>
+                </button>` : ''}
+                <a href="#dashboard" class="btn btn-secondary btn-lg" title="Go to Dashboard">
+                  <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                  <span>Dashboard</span>
+                </a>
+              </div>
+              <div class="text-xs text-slate-400 space-y-1 pt-4 border-t border-slate-200 w-full max-w-md">
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">G</kbd> Create Goal &nbsp; <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">T</kbd> Add Transaction</p>
+                <p><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">?</kbd> Press for guided tour</p>
+              </div>
+            </div>
+          </div>
+        ` : ''}
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 class="text-2xl font-black text-slate-900 dark:text-slate-100">Savings Goals</h1>
             <p class="text-slate-500 dark:text-slate-400 mt-1">${activeGoals.length} active • ${completedGoals.length} completed</p>
           </div>
-          <button class="btn btn-primary" data-action="add-goal">
+          ${canCreate ? `<button class="btn btn-primary" data-action="add-goal" data-tour="add-goal" title="Create a new savings goal (shortcut: G)">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>New Goal</span>
-          </button>
+          </button>` : ''}
         </div>
 
         <!-- Active Goals -->
@@ -62,13 +92,12 @@ export class GoalsView {
             </div>
           ` : `
             <div class="card p-12 text-center empty-state">
-              <i data-lucide="flag" class="w-16 h-16 mx-auto mb-4 opacity-30"></i>
-              <h3 class="text-lg font-medium text-slate-500">No active goals</h3>
-              <p class="mt-2 text-slate-400">Create a savings goal to start tracking your progress</p>
-              <button class="btn btn-primary mt-4" data-action="add-goal">
+              <i data-lucide="plus" class="w-12 h-12 mx-auto mb-4 text-slate-400"></i>
+              <p class="text-slate-500 text-center">Create a savings goal to start tracking your progress</p>
+              ${canCreate ? `<button class="btn btn-primary mt-4" data-action="add-goal">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 Create Your First Goal
-              </button>
+              </button>` : ''}
             </div>
           `}
         </section>
@@ -100,6 +129,9 @@ export class GoalsView {
     const monthsLeft = Math.max(1, Math.ceil(daysLeft / 30));
     const monthlyNeeded = remaining / monthsLeft;
     const isOverdue = daysLeft < 0 && !completed;
+    const canEdit = Data.mode !== 'account' ||
+      this.app.currentRole === 'Owner' ||
+      (this.app.currentRole === 'Member' && goal.createdByProfileId === this.app.currentProfile?.id);
 
     const ringColor = completed ? 'green' : percent >= 75 ? 'amber' : percent >= 50 ? 'blue' : 'blue';
     const ringStroke = completed ? '#22C55E' : percent >= 75 ? '#F59E0B' : '#0EA5E9';
@@ -107,7 +139,7 @@ export class GoalsView {
     return `
       <article class="goal-card ${completed ? 'opacity-75' : ''}" data-goal-id="${goal.id}">
         <div class="goal-header">
-          <h3 class="goal-name">${goal.name}</h3>
+          <h3 class="goal-name">${escapeHTML(goal.name)}</h3>
           <div class="flex items-center gap-2">
             <span class="badge ${completed ? 'badge-income' : 'badge-expense'}">${percent}%</span>
             ${completed ? '<span class="badge badge-income">Complete</span>' : ''}
@@ -153,7 +185,7 @@ export class GoalsView {
               : `<span class="text-red-600">Deadline passed</span>`
             }
           </p>
-          <div class="flex gap-2 pt-4 border-t border-slate-200">
+          ${canEdit ? `<div class="flex gap-2 pt-4 border-t border-slate-200">
             <button class="btn btn-primary btn-sm flex-1" data-action="add-progress" data-goal-id="${goal.id}">
               <i data-lucide="plus" class="w-3 h-3"></i>
               Add Progress
@@ -164,13 +196,13 @@ export class GoalsView {
             <button class="btn btn-ghost btn-sm text-red-500" data-action="delete-goal" data-goal-id="${goal.id}" aria-label="Delete goal">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
-          </div>
+          </div>` : ''}
         ` : `
           <p class="goal-projected text-green-600">
             <i data-lucide="check-circle" class="w-4 h-4 inline"></i> Goal achieved on ${fmt.date(new Date().toISOString().split('T')[0])}!
           </p>
         `}
-        ${member ? `<p class="text-xs text-slate-400 mt-2">Owner: ${member.name}</p>` : ''}
+        ${member ? `<p class="text-xs text-slate-400 mt-2">Owner: ${escapeHTML(member.name)}</p>` : ''}
       </article>
     `;
   }
@@ -235,6 +267,10 @@ export class GoalsView {
    * @private
    */
   _openGoalModal(editId) {
+    if (Data.mode === 'account' && this.app.currentRole === 'Viewer') {
+      Toast.error('Viewers cannot change savings goals.');
+      return;
+    }
     const isEdit = !!editId;
     const goal = editId ? Data.getGoal(editId) : null;
     const members = Data.getMembers();
@@ -243,8 +279,16 @@ export class GoalsView {
     const defaultName = goal?.name || '';
     const defaultTarget = goal?.target || '';
     const defaultCurrent = goal?.current !== undefined ? goal.current : 0;
-    const defaultDeadline = goal?.deadline || new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-    const defaultMember = goal?.memberId || members.find(m => m.isPrimary)?.id || members[0]?.id;
+    const today = dateUtils.today(settings.timezone || 'Asia/Manila');
+    const deadlineDate = new Date(`${today}T00:00:00`);
+    deadlineDate.setDate(deadlineDate.getDate() + 90);
+    const defaultDeadline = goal?.deadline || fmt.dateInput(deadlineDate);
+    const defaultMember = goal?.memberId ||
+      members.find(m => m.profileId === this.app.currentProfile?.id)?.id ||
+      members.find(m => m.isPrimary)?.id || members[0]?.id;
+    const selectableMembers = Data.mode === 'account' && this.app.currentRole === 'Member'
+      ? members.filter(member => member.profileId === this.app.currentProfile?.id)
+      : members;
 
     const html = `
       <form id="goal-form" novalidate>
@@ -257,21 +301,21 @@ export class GoalsView {
         <div class="modal-body space-y-4">
           <div>
             <label for="goal-name" class="form-label">Goal Name</label>
-            <input type="text" id="goal-name" name="name" class="form-input" value="${defaultName}" required placeholder="e.g., Emergency Fund" maxlength="50" aria-label="Goal name">
+            <input type="text" id="goal-name" name="name" class="form-input" value="${escapeHTML(defaultName)}" required placeholder="e.g., Emergency Fund" maxlength="50" aria-label="Goal name">
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label for="goal-target" class="form-label">Target Amount</label>
               <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">${settings.currency === 'USD' ? '$' : settings.currency}</span>
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">${settings.currency === 'PHP' ? '₱' : settings.currency === 'USD' ? '$' : settings.currency}</span>
                 <input type="number" id="goal-target" name="target" class="form-input pl-7" step="1" min="1" value="${defaultTarget}" required aria-label="Target amount" placeholder="10000">
               </div>
             </div>
             <div>
               <label for="goal-current" class="form-label">Current Amount</label>
               <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">${settings.currency === 'USD' ? '$' : settings.currency}</span>
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">${settings.currency === 'PHP' ? '₱' : settings.currency === 'USD' ? '$' : settings.currency}</span>
                 <input type="number" id="goal-current" name="current" class="form-input pl-7" step="1" min="0" value="${defaultCurrent}" aria-label="Current amount" placeholder="0">
               </div>
             </div>
@@ -279,13 +323,20 @@ export class GoalsView {
 
           <div>
             <label for="goal-deadline" class="form-label">Deadline</label>
-            <input type="date" id="goal-deadline" name="deadline" class="form-input" value="${defaultDeadline}" required min="${new Date().toISOString().split('T')[0]}" aria-label="Goal deadline">
+            <input type="date" id="goal-deadline" name="deadline" class="form-input" value="${defaultDeadline}" required min="${today}" aria-label="Goal deadline">
           </div>
 
           <div>
             <label for="goal-member" class="form-label">Owner</label>
             <select id="goal-member" name="memberId" class="form-input" required aria-label="Goal owner">
-              ${members.map(m => `<option value="${m.id}" ${defaultMember === m.id ? 'selected' : ''}>${m.name}${m.isPrimary ? ' (You)' : ''}</option>`).join('')}
+              ${selectableMembers.map(m => `<option value="${escapeHTML(m.id)}" ${defaultMember === m.id ? 'selected' : ''}>${escapeHTML(m.name)}${m.isPrimary ? ' (You)' : ''}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="goal-visibility" class="form-label">Visibility</label>
+            <select id="goal-visibility" name="visibility" class="form-select">
+              <option value="shared" ${goal?.visibility !== 'private' ? 'selected' : ''}>Shared with household</option>
+              <option value="private" ${goal?.visibility === 'private' ? 'selected' : ''}>Private to this profile</option>
             </select>
           </div>
         </div>
@@ -300,7 +351,7 @@ export class GoalsView {
     if (window.lucide) window.lucide.createIcons({ nodes: [modal] });
 
     const form = modal.querySelector('#goal-form');
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       this._saveGoal(form, editId);
     });
@@ -315,14 +366,15 @@ export class GoalsView {
    * Save goal from modal form
    * @private
    */
-  _saveGoal(form, editId) {
+  async _saveGoal(form, editId) {
     const formData = new FormData(form);
     const goalData = {
       name: formData.get('name'),
       target: parseFloat(formData.get('target')),
       current: parseFloat(formData.get('current')) || 0,
       deadline: formData.get('deadline'),
-      memberId: formData.get('memberId')
+      memberId: formData.get('memberId'),
+      visibility: formData.get('visibility') || 'shared'
     };
 
     // Validate
@@ -331,19 +383,21 @@ export class GoalsView {
       return;
     }
 
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
     try {
       if (editId) {
-        Data.updateGoal(editId, goalData);
+        await Data.updateGoal(editId, goalData);
         Toast.success('Goal updated');
       } else {
-        Data.addGoal(goalData);
+        await Data.addGoal(goalData);
         Toast.success('Goal created');
       }
       Modal.close();
       this.refresh();
     } catch (e) {
-      console.error('Save failed:', e);
-      Toast.error('Failed to save goal');
+      Toast.error(e.message || 'Failed to save goal');
+      submit.disabled = false;
     }
   }
 
@@ -368,7 +422,7 @@ export class GoalsView {
         </div>
         <div class="modal-body space-y-4">
           <div class="p-3 bg-slate-50 rounded-lg">
-            <p class="text-sm text-slate-600">Goal: <strong>${goal.name}</strong></p>
+            <p class="text-sm text-slate-600">Goal: <strong>${escapeHTML(goal.name)}</strong></p>
             <p class="text-sm text-slate-600">Current: <strong class="text-green-600">${this.app.formatCurrency(goal.current)}</strong> / ${this.app.formatCurrency(goal.target)}</p>
             <p class="text-sm text-slate-600">Remaining: <strong class="text-red-600">${this.app.formatCurrency(remaining)}</strong></p>
           </div>
@@ -376,7 +430,7 @@ export class GoalsView {
           <div>
             <label for="progress-amount" class="form-label">Amount to Add</label>
             <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">${settings.currency === 'USD' ? '$' : settings.currency}</span>
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">${settings.currency === 'PHP' ? '₱' : settings.currency === 'USD' ? '$' : settings.currency}</span>
               <input type="number" id="progress-amount" name="amount" class="form-input pl-7" step="1" min="1" max="${remaining}" value="${remaining}" required aria-label="Progress amount" placeholder="0">
             </div>
             <p class="text-xs text-slate-500 mt-1">Max: ${this.app.formatCurrency(remaining)}</p>
@@ -403,24 +457,28 @@ export class GoalsView {
     if (window.lucide) window.lucide.createIcons({ nodes: [modal] });
 
     const form = modal.querySelector('#progress-form');
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(form);
       const amount = parseFloat(formData.get('amount'));
 
-      Data.addGoalProgress(goalId, amount);
-      Toast.success(`Added ${this.app.formatCurrency(amount)} to ${goal.name}`);
+      const submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      try {
+        await Data.addGoalProgress(goalId, amount);
+        Toast.success(`Added ${this.app.formatCurrency(amount)} to ${goal.name}`);
 
-      // If goal completed, show celebration
-      const updatedGoal = Data.getGoal(goalId);
-      if (updatedGoal.current >= updatedGoal.target) {
-        setTimeout(() => {
-          Toast.success(`🎉 Goal "${goal.name}" completed!`, { duration: 6000 });
-        }, 500);
+        const updatedGoal = Data.getGoal(goalId);
+        if (updatedGoal.current >= updatedGoal.target) {
+          setTimeout(() => Toast.success(`Goal "${goal.name}" completed!`, { duration: 6000 }), 500);
+        }
+
+        Modal.close();
+        this.refresh();
+      } catch (error) {
+        Toast.error(error.message || 'Could not add goal progress.');
+        submit.disabled = false;
       }
-
-      Modal.close();
-      this.refresh();
     });
 
     modal.querySelector('[data-modal-cancel]')?.addEventListener('click', () => Modal.close());
@@ -452,9 +510,13 @@ export class GoalsView {
     );
 
     if (confirmed) {
-      Data.deleteGoal(id);
-      Toast.success('Goal deleted');
-      this.refresh();
+      try {
+        await Data.deleteGoal(id);
+        Toast.success('Goal deleted');
+        this.refresh();
+      } catch (error) {
+        Toast.error(error.message || 'Failed to delete goal');
+      }
     }
   }
 
