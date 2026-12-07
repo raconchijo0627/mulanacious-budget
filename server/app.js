@@ -606,9 +606,9 @@ async function profileSelect(req, body) {
     await client.query(
       `INSERT INTO budget_members
          (id, household_id, profile_id, name, color, avatar, is_primary, role, created_by_profile_id)
-       VALUES ($1, $2, $1, $3, '#0EA5E9', '', $4, $5, $6)
+       VALUES ($1, $2, $3, $4, '#0EA5E9', '', $5, $6, $7)
        ON CONFLICT (household_id, profile_id) WHERE profile_id IS NOT NULL DO NOTHING`,
-      [profileId, householdId, profile.name, profile.is_main, profileRole, profileId],
+      [profileId, householdId, profileId, profile.name, profile.is_main, profileRole, profileId],
     );
     await client.query(
       `UPDATE profiles SET pin_failed_attempts = 0, pin_locked_until = NULL WHERE id = $1`,
@@ -668,8 +668,8 @@ async function profileCreate(req, body) {
     await client.query(
       `INSERT INTO budget_members
          (id, household_id, profile_id, name, color, avatar, is_primary, role, created_by_profile_id)
-       VALUES ($1, $2, $1, $3, '#8B5CF6', $4, false, $5, $6)`,
-      [rows[0].id, session.household_id, name, avatar, role, session.profile_id],
+       VALUES ($1, $2, $3, $4, '#8B5CF6', $5, false, $6, $7)`,
+      [rows[0].id, session.household_id, rows[0].id, name, avatar, role, session.profile_id],
     );
     return rows[0];
   });
@@ -906,11 +906,12 @@ async function householdInviteAccept(req, body) {
       await client.query(
         `INSERT INTO budget_members
            (id, household_id, profile_id, name, color, avatar, is_primary, role, created_by_profile_id)
-         VALUES ($1, $2, $1, $3, '#0EA5E9', '', $4, $5, $6)
+         VALUES ($1, $2, $3, $4, '#0EA5E9', '', $5, $6, $7)
          ON CONFLICT (household_id, profile_id) WHERE profile_id IS NOT NULL DO NOTHING`,
         [
           profile.id,
           invite.household_id,
+          profile.id,
           profile.name,
           profile.is_main,
           profile.is_main ? invite.role : profileRole,
