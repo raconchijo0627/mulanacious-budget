@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleRequest } from "../server/app.js";
+import api from "../api/index.js";
 
 function mockResponse() {
   const headers = {};
@@ -43,5 +44,19 @@ test("unknown API routes return a JSON 404 without a database", async () => {
   }, res);
 
   assert.equal(res.statusCode, 404);
+  assert.equal(JSON.parse(res.body).code, "NOT_FOUND");
+});
+
+test("Vercel function routes rewritten API paths to the shared handler", async () => {
+  const res = mockResponse();
+  await api({
+    method: "GET",
+    url: "/api?_apiPath=unknown",
+    headers: { host: "budget.example" },
+    socket: {},
+  }, res);
+
+  assert.equal(res.statusCode, 404);
+  assert.equal(res.headers["content-type"], "application/json; charset=utf-8");
   assert.equal(JSON.parse(res.body).code, "NOT_FOUND");
 });
