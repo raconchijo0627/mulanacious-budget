@@ -1365,7 +1365,10 @@ async function dispatch(req, res, body) {
   if (path === "/api/households/members/remove" && method === "POST") return householdMemberRemove(req, body);
   if (path === "/api/households/members/role" && method === "POST") return householdMemberRole(req, body);
 
-  if (path === "/api/data" && method === "GET") return readHouseholdData(req);
+  if (path === "/api/data" && method === "GET") {
+    const snapshot = await readHouseholdData(req);
+    return { snapshot };
+  }
   if (path === "/api/data" && method === "PUT") return updateHouseholdData(req, body);
   if (path === "/api/data/import" && method === "POST") return importHouseholdData(req, body);
   if (path === "/api/data/export" && method === "POST") {
