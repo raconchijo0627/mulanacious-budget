@@ -29,6 +29,7 @@ const SESSION_COOKIE = "mb_session";
 const TRUST_COOKIE = "mb_trusted";
 const SESSION_DAYS = 30;
 const TRUST_DAYS = 30;
+const PROFILE_IDLE_MINUTES = 15;
 const OTP_MINUTES = 5;
 const MAX_BODY_BYTES = 1024 * 1024;
 const APP_SECRET = () => {
@@ -160,11 +161,27 @@ async function requireSession(req) {
   const token = parseCookies(req.headers.cookie)[SESSION_COOKIE];
   if (!token || token.length > 200) throw unauthorized();
   const { rows } = await getPool().query(
-    `SELECT s.id AS session_id, s.user_id, s.household_id, s.profile_id, s.expires_at,
-            u.email, u.username
-       FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = $1 AND s.expires_at > now()`,
-    [hashToken(token)],
+    `UPDATE sessions AS s
+        SET profile_id = CASE
+              WHEN s.profile_id IS NOT NULL
+               AND (s.profile_last_active_at IS NULL
+                    OR s.profile_last_active_at <= now() - ($2::text || ' minutes')::interval)
+              THEN NULL
+              ELSE s.profile_id
+            END,
+            profile_last_active_at = CASE
+              WHEN s.profile_id IS NULL
+                OR s.profile_last_active_at IS NULL
+                OR s.profile_last_active_at <= now() - ($2::text || ' minutes')::interval
+              THEN NULL
+              ELSE now()
+            END,
+            last_seen_at = now()
+      WHERE s.token_hash = $1 AND s.expires_at > now()
+      RETURNING s.id AS session_id, s.user_id, s.household_id, s.profile_id, s.expires_at,
+                (SELECT email FROM users WHERE id = s.user_id) AS email,
+                (SELECT username FROM users WHERE id = s.user_id) AS username`,
+    [hashToken(token), PROFILE_IDLE_MINUTES],
   );
   if (!rows[0]) throw unauthorized();
   return rows[0];
@@ -643,7 +660,7 @@ async function accountSetup(req, body) {
       );
     }
     await client.query(
-      "UPDATE sessions SET household_id = $2, profile_id = NULL WHERE id = $1",
+      "UPDATE sessions SET household_id = $2, profile_id = NULL, profile_last_active_at = NULL WHERE id = $1",
       [session.session_id, household.id],
     );
     return { setupComplete: true, needsProfileSelection: true };
@@ -747,7 +764,7 @@ async function profileSelect(req, body) {
       [profileId],
     );
     await client.query(
-      "UPDATE sessions SET profile_id = $2, household_id = $3 WHERE id = $1",
+      "UPDATE sessions SET profile_id = $2, household_id = $3, profile_last_active_at = now() WHERE id = $1",
       [session.session_id, profileId, householdId],
     );
     return { selected: true, profileId, householdId };
@@ -764,7 +781,10 @@ async function profileSelect(req, body) {
 
 async function profileClearSelection(req) {
   const session = await requireSession(req);
-  await getPool().query("UPDATE sessions SET profile_id = NULL WHERE id = $1", [session.session_id]);
+  await getPool().query(
+    "UPDATE sessions SET profile_id = NULL, profile_last_active_at = NULL WHERE id = $1",
+    [session.session_id],
+  );
   return { authenticated: true, needsProfileSelection: true, currentProfileId: null };
 }
 
@@ -934,7 +954,10 @@ async function householdCreate(req, body) {
     );
     if (!profiles[0]) throw forbidden();
     await seedHouseholdData(client, rows[0].id, profiles[0].id);
-    await client.query("UPDATE sessions SET household_id = $2, profile_id = NULL WHERE id = $1", [session.session_id, rows[0].id]);
+    await client.query(
+      "UPDATE sessions SET household_id = $2, profile_id = NULL, profile_last_active_at = NULL WHERE id = $1",
+      [session.session_id, rows[0].id],
+    );
     return rows[0];
   });
   return { household: result };
@@ -949,7 +972,7 @@ async function householdSwitch(req, body) {
   );
   if (!rows[0]) throw forbidden();
   await getPool().query(
-    "UPDATE sessions SET household_id = $2, profile_id = NULL WHERE id = $1",
+    "UPDATE sessions SET household_id = $2, profile_id = NULL, profile_last_active_at = NULL WHERE id = $1",
     [session.session_id, householdId],
   );
   return { currentHouseholdId: householdId, needsProfileSelection: true };
@@ -1057,7 +1080,7 @@ async function householdInviteAccept(req, body) {
     }
     await client.query("UPDATE invites SET accepted_at = now() WHERE id = $1", [invite.id]);
     await client.query(
-      "UPDATE sessions SET household_id = $2, profile_id = NULL WHERE id = $1",
+      "UPDATE sessions SET household_id = $2, profile_id = NULL, profile_last_active_at = NULL WHERE id = $1",
       [session.session_id, invite.household_id],
     );
     return { householdId: invite.household_id };
@@ -1096,7 +1119,9 @@ async function householdMemberRemove(req, body) {
     if (rows[0].role === "Owner") throw conflict("Change this member's role before removing them.");
     await client.query("DELETE FROM memberships WHERE household_id = $1 AND user_id = $2", [session.household_id, userId]);
     await client.query(
-      "UPDATE sessions SET household_id = NULL, profile_id = NULL WHERE user_id = $1 AND household_id = $2",
+      `UPDATE sessions
+          SET household_id = NULL, profile_id = NULL, profile_last_active_at = NULL
+        WHERE user_id = $1 AND household_id = $2`,
       [userId, session.household_id],
     );
   });

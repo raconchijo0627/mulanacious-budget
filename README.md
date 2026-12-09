@@ -27,13 +27,13 @@ A responsive household budgeting app built with vanilla HTML, CSS, and JavaScrip
    ```
 
    Paste the result into `APP_SECRET`. Use a separate, strong value for production.
-5. Apply the schema to the selected database:
+5. Apply all pending schema migrations to the selected database:
 
    ```sh
    node --env-file=.env server/migrate.js
    ```
 
-   Run this once per new database. Do not commit `.env`.
+   Run this once per new database and again after updates that add migrations. Applied migrations are skipped. Do not commit `.env`.
 
 ## Set up Gmail email codes
 
@@ -79,7 +79,7 @@ npm test
    node --env-file=.env server/migrate.js
    ```
 
-   For this step, put the production connection string in your local `.env`, run the command, then remove it or restore your local database URL. Keep `.env` out of GitHub.
+   For this step, put the production connection string in your local `.env`, run the command, then remove it or restore your local database URL. Run pending migrations before deploying code that depends on them. Keep `.env` out of GitHub.
 5. Visit the deployed site, create an account, and confirm the verification email arrives. Then test sign-in and the emailed login code.
 
 Vercel serves the static pages and routes `/api/*` requests through the shared function in `api/index.js` using `vercel.json`. No framework build step is required.
@@ -87,6 +87,7 @@ Vercel serves the static pages and routes `/api/*` requests through the shared f
 ## Data and access
 
 - Real account data is stored in Neon and is available across devices after signing in.
+- Profile access locks after 15 minutes of inactivity and requires the profile PIN again.
 - Demo mode does not contact the database and does not save changes.
 - Household roles are enforced by the API: Owners manage the household, Members manage their own entries, and Viewers are read-only.
 - Private entries and budgets are visible only to the profile that created them and are excluded from shared totals.

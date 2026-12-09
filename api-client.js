@@ -20,7 +20,11 @@ export async function apiRequest(path, options = {}) {
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new ApiError(payload.error || 'The request could not be completed.', response.status, payload.code);
+    const error = new ApiError(payload.error || 'The request could not be completed.', response.status, payload.code);
+    if (error.code === 'CONTEXT_REQUIRED' && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('mulanacious:profile-lock-required'));
+    }
+    throw error;
   }
   return payload;
 }

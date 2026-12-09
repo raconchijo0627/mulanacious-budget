@@ -23,6 +23,9 @@ import { CategoriesView } from './views/categories.js';
 import { SettingsView } from './views/settings.js';
 import { applyTheme, getThemePreference, setThemePreference } from './theme.js';
 
+const PROFILE_IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+const PROFILE_HEARTBEAT_MS = 5 * 60 * 1000;
+
 /**
  * Main App Module
  */
@@ -52,6 +55,12 @@ const App = {
   households: [],
   householdMembers: [],
   pendingInvites: [],
+  profileIdleTimer: null,
+  profileHeartbeatTimer: null,
+  profileLastActivityAt: 0,
+  profileActivityHandler: null,
+  profileVisibilityHandler: null,
+  profileLockHandling: false,
 
   /** Data module reference */
   Data,
@@ -68,6 +77,9 @@ const App = {
     Modal.init();
     this._cacheElements();
     this._setupThemeControls();
+    window.addEventListener('mulanacious:profile-lock-required', () => {
+      if (this.workspaceStarted) void this._showLockedProfileChooser();
+    });
 
     this.isDemo = new URLSearchParams(location.search).get('demo') === '1';
     if (this.isDemo) {
@@ -95,6 +107,10 @@ const App = {
       Data.startAccount(snapshot, session.currentProfileId);
       await this._startWorkspace();
     } catch (error) {
+      if (error.code === 'CONTEXT_REQUIRED') {
+        await this._showLockedProfileChooser();
+        return;
+      }
       this._showStartupError(error);
     }
   },
@@ -135,10 +151,12 @@ const App = {
     this._applyTheme();
     if (window.lucide) window.lucide.createIcons();
     if (Data.mode !== 'account') Onboarding.init();
+    this._startProfileIdleTimer();
     document.title = 'Mulanacious Budget';
   },
 
   _showProfileChooser(profiles) {
+    this._stopProfileIdleTimer();
     this._hideWorkspaceChrome();
     renderProfileChooser(this.elements.viewContainer, profiles, async () => {
       try {
@@ -156,7 +174,30 @@ const App = {
     if (window.lucide) window.lucide.createIcons();
   },
 
+  async _showLockedProfileChooser() {
+    if (this.isDemo || this.profileLockHandling) return;
+    this.profileLockHandling = true;
+    this._stopProfileIdleTimer();
+    this._hideWorkspaceChrome();
+    this.elements.viewContainer.innerHTML = `
+      <section class="card max-w-xl mx-auto p-7 sm:p-10 text-center" role="status">
+        <h1 class="text-2xl font-bold mb-3">Your profile is locked</h1>
+        <p class="text-slate-500">For your privacy, enter your PIN to continue.</p>
+      </section>
+    `;
+    try {
+      await apiRequest('profiles/clear-selection', { method: 'POST', body: {} });
+      const { profiles } = await apiRequest('profiles');
+      this._showProfileChooser(profiles);
+    } catch (error) {
+      this._showStartupError(error);
+    } finally {
+      this.profileLockHandling = false;
+    }
+  },
+
   _showAccountSetup(session) {
+    this._stopProfileIdleTimer();
     this._hideWorkspaceChrome();
     const setup = session.setup || {};
     const profileMissing = !setup.hasMainProfile;
@@ -165,7 +206,7 @@ const App = {
     this.elements.viewContainer.innerHTML = `
       <section class="card max-w-xl mx-auto p-6 sm:p-9" aria-labelledby="setup-title">
         <div class="flex justify-end mb-4">
-          <button type="button" class="theme-toggle context-theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
         </div>
         <p class="text-sm font-semibold text-sky-500 mb-2">ACCOUNT SETUP</p>
         <h1 id="setup-title" class="text-2xl sm:text-3xl font-bold mb-2">Finish setting up your budget</h1>
@@ -252,6 +293,7 @@ const App = {
   },
 
   _showStartupError(error) {
+    this._stopProfileIdleTimer();
     this._hideWorkspaceChrome();
     this.elements.viewContainer.innerHTML = `
       <section class="card max-w-xl mx-auto p-7 sm:p-10 text-center">
@@ -268,6 +310,76 @@ const App = {
     this.elements.viewContainer.querySelector('#retry-startup').addEventListener('click', () => location.reload());
     applyTheme(getThemePreference());
     if (window.lucide) window.lucide.createIcons();
+  },
+
+  _startProfileIdleTimer() {
+    if (Data.mode !== 'account' || !this.currentProfile) return;
+    this._stopProfileIdleTimer();
+    const activityEvents = ['pointerdown', 'keydown', 'touchstart'];
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - this.profileLastActivityAt >= PROFILE_IDLE_TIMEOUT_MS) {
+        void this._showLockedProfileChooser();
+        return;
+      }
+      this.profileLastActivityAt = now;
+      clearTimeout(this.profileIdleTimer);
+      this.profileIdleTimer = setTimeout(
+        () => void this._showLockedProfileChooser(),
+        PROFILE_IDLE_TIMEOUT_MS,
+      );
+    };
+    this.profileActivityHandler = onActivity;
+    this.profileVisibilityHandler = () => {
+      if (!document.hidden) onActivity();
+    };
+    this.profileLastActivityAt = Date.now();
+    for (const eventName of activityEvents) {
+      document.addEventListener(eventName, onActivity, { passive: true });
+    }
+    document.addEventListener('scroll', onActivity, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', this.profileVisibilityHandler);
+    this.profileIdleTimer = setTimeout(
+      () => void this._showLockedProfileChooser(),
+      PROFILE_IDLE_TIMEOUT_MS,
+    );
+    this.profileHeartbeatTimer = setInterval(async () => {
+      if (Date.now() - this.profileLastActivityAt >= PROFILE_IDLE_TIMEOUT_MS) {
+        await this._showLockedProfileChooser();
+        return;
+      }
+      try {
+        const session = await apiRequest('auth/session');
+        if (!session.authenticated) {
+          this._stopProfileIdleTimer();
+          location.replace('account.html');
+        } else if (session.needsProfileSelection || session.currentProfileId !== this.currentProfile?.id) {
+          await this._showLockedProfileChooser();
+        }
+      } catch (error) {
+        if (error.code !== 'CONTEXT_REQUIRED') {
+          Toast.error(error.message || 'Could not verify your profile session.');
+        }
+      }
+    }, PROFILE_HEARTBEAT_MS);
+  },
+
+  _stopProfileIdleTimer() {
+    clearTimeout(this.profileIdleTimer);
+    clearInterval(this.profileHeartbeatTimer);
+    this.profileIdleTimer = null;
+    this.profileHeartbeatTimer = null;
+    if (this.profileActivityHandler) {
+      for (const eventName of ['pointerdown', 'keydown', 'touchstart']) {
+        document.removeEventListener(eventName, this.profileActivityHandler);
+      }
+      document.removeEventListener('scroll', this.profileActivityHandler, true);
+      this.profileActivityHandler = null;
+    }
+    if (this.profileVisibilityHandler) {
+      document.removeEventListener('visibilitychange', this.profileVisibilityHandler);
+      this.profileVisibilityHandler = null;
+    }
   },
 
   async _loadAccountControls() {
@@ -308,7 +420,7 @@ const App = {
           </div>
           <div class="account-toolbar-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="switch-profile">Switch profile</button>
-            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
+            <button type="button" class="theme-toggle context-theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
             <button type="button" class="btn btn-logout btn-sm" id="log-out">Log out</button>
           </div>
         </div>
