@@ -1,4 +1,5 @@
 import { apiRequest } from './api-client.js';
+import { applyTheme, getThemePreference, setThemePreference } from './theme.js';
 
 const forms = {
   login: document.getElementById('login-form'),
@@ -16,6 +17,7 @@ const togglePrompt = document.getElementById('account-toggle-prompt');
 const toggleAction = document.getElementById('account-toggle-action');
 const next = new URLSearchParams(location.search).get('next');
 const inviteToken = new URLSearchParams(location.search).get('invite');
+const PENDING_CHALLENGE_KEY = 'mulanacious-pending-auth';
 let screen = 'login';
 let challengeId = null;
 let challengePurpose = 'login';
@@ -52,11 +54,16 @@ function getValues(form) {
   return Object.fromEntries(new FormData(form).entries());
 }
 
-async function finishAuthentication() {
-  if (inviteToken) {
+async function finishAuthentication({ inviteAccepted = false } = {}) {
+  if (inviteToken && !inviteAccepted) {
     await apiRequest('households/invites/accept', { method: 'POST', body: { token: inviteToken } });
   }
+  sessionStorage.removeItem(PENDING_CHALLENGE_KEY);
   location.replace(next === 'settings' ? 'app.html#settings' : 'app.html');
+}
+
+function savePendingChallenge(purpose, id) {
+  sessionStorage.setItem(PENDING_CHALLENGE_KEY, JSON.stringify({ purpose, id }));
 }
 
 async function submitRequest(button, action) {
@@ -78,6 +85,7 @@ forms.login.addEventListener('submit', event => {
     if (result.authenticated) return finishAuthentication();
     challengeId = result.challengeId;
     challengePurpose = 'login';
+    savePendingChallenge(challengePurpose, challengeId);
     showScreen('code');
     startResendTimer();
     showMessage('We sent a sign-in code to your email.');
@@ -89,9 +97,13 @@ forms.signup.addEventListener('submit', event => {
   const button = forms.signup.querySelector('[type="submit"]');
   submitRequest(button, async () => {
     const values = getValues(forms.signup);
-    const result = await apiRequest('auth/signup', { method: 'POST', body: values });
+    const result = await apiRequest('auth/signup', {
+      method: 'POST',
+      body: { ...values, ...(inviteToken ? { inviteToken } : {}) }
+    });
     challengeId = result.challengeId;
     challengePurpose = 'verify-email';
+    savePendingChallenge(challengePurpose, challengeId);
     showScreen('code');
     startResendTimer();
     showMessage('Check your email for the verification code.');
@@ -104,11 +116,12 @@ forms.code.addEventListener('submit', event => {
   submitRequest(button, async () => {
     const code = getValues(forms.code).code;
     const path = challengePurpose === 'verify-email' ? 'auth/verify-email' : 'auth/verify-login';
-    await apiRequest(path, {
+    const result = await apiRequest(path, {
       method: 'POST',
       body: { challengeId, code, trustDevice: document.getElementById('trust-device').checked }
     });
-    await finishAuthentication();
+    sessionStorage.removeItem(PENDING_CHALLENGE_KEY);
+    await finishAuthentication({ inviteAccepted: challengePurpose === 'verify-email' && result.inviteAccepted === true });
   });
 });
 
@@ -119,6 +132,8 @@ forms.forgot.addEventListener('submit', event => {
     const result = await apiRequest('auth/forgot-password', { method: 'POST', body: getValues(forms.forgot) });
     if (result.challengeId) {
       challengeId = result.challengeId;
+      challengePurpose = 'reset_password';
+      savePendingChallenge(challengePurpose, challengeId);
       showScreen('reset');
     } else {
       showScreen('login');
@@ -139,6 +154,17 @@ forms.reset.addEventListener('submit', event => {
 
 toggleAction.addEventListener('click', () => showScreen(screen === 'signup' ? 'login' : 'signup'));
 document.querySelector('[data-action="forgot"]').addEventListener('click', () => showScreen('forgot'));
+
+document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+  button.addEventListener('click', () => {
+    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    setThemePreference(current === 'dark' ? 'light' : 'dark');
+  });
+});
+applyTheme(getThemePreference());
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (getThemePreference() === 'system') applyTheme('system');
+});
 
 document.getElementById('resend-code').addEventListener('click', event => {
   const button = event.currentTarget;
@@ -169,4 +195,18 @@ function startResendTimer() {
 
 if (inviteToken) {
   showMessage('Sign in or create an account with the email address that received this invitation.');
+}
+
+try {
+  const pending = JSON.parse(sessionStorage.getItem(PENDING_CHALLENGE_KEY) || 'null');
+  if (pending && typeof pending.id === 'string' &&
+      ['login', 'verify-email'].includes(pending.purpose)) {
+    challengeId = pending.id;
+    challengePurpose = pending.purpose;
+    showScreen('code');
+    startResendTimer();
+    showMessage('Continue with the verification code sent to your email.');
+  }
+} catch (error) {
+  sessionStorage.removeItem(PENDING_CHALLENGE_KEY);
 }

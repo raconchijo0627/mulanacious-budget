@@ -67,6 +67,22 @@ function getSurfaceColor() {
   return getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#FFFFFF';
 }
 
+function updateThemeDefaults() {
+  const text = getTextColor();
+  const surface = getSurfaceColor();
+  const border = getGridColor();
+  defaultOptions.plugins.legend.labels.color = text;
+  defaultOptions.plugins.tooltip.backgroundColor = surface;
+  defaultOptions.plugins.tooltip.titleColor =
+    getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#0F172A';
+  defaultOptions.plugins.tooltip.bodyColor = text;
+  defaultOptions.plugins.tooltip.borderColor = border;
+  defaultOptions.scales.x.ticks.color = text;
+  defaultOptions.scales.y.ticks.color = text;
+  defaultOptions.scales.y.grid.color = border;
+  if (Chart) Chart.defaults.color = text;
+}
+
 /**
  * Check if reduced motion is preferred
  */
@@ -165,13 +181,17 @@ export const Charts = {
       return;
     }
 
+    updateThemeDefaults();
     // Set global defaults
     Chart.defaults.font.family = 'Work Sans';
-    Chart.defaults.color = getTextColor();
     Chart.defaults.animation.duration = prefersReducedMotion() ? 0 : 700;
 
     // Register custom plugins if needed
     this._registerPlugins();
+  },
+
+  refreshTheme() {
+    updateThemeDefaults();
   },
 
   /**

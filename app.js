@@ -21,6 +21,7 @@ import { GoalsView } from './views/goals.js';
 import { InsightsView } from './views/insights.js';
 import { CategoriesView } from './views/categories.js';
 import { SettingsView } from './views/settings.js';
+import { applyTheme, getThemePreference, setThemePreference } from './theme.js';
 
 /**
  * Main App Module
@@ -66,6 +67,7 @@ const App = {
     Charts.init();
     Modal.init();
     this._cacheElements();
+    this._setupThemeControls();
 
     this.isDemo = new URLSearchParams(location.search).get('demo') === '1';
     if (this.isDemo) {
@@ -78,6 +80,10 @@ const App = {
       const session = await apiRequest('auth/session');
       if (!session.authenticated) {
         location.replace('account.html');
+        return;
+      }
+      if (!session.setupComplete) {
+        this._showAccountSetup(session);
         return;
       }
       if (session.needsProfileSelection) {
@@ -128,19 +134,88 @@ const App = {
     }
     this._applyTheme();
     if (window.lucide) window.lucide.createIcons();
-    Onboarding.init();
+    if (Data.mode !== 'account') Onboarding.init();
     document.title = 'Mulanacious Budget';
   },
 
   _showProfileChooser(profiles) {
     this._hideWorkspaceChrome();
     renderProfileChooser(this.elements.viewContainer, profiles, async () => {
-      const session = await apiRequest('auth/session');
-      const { snapshot } = await apiRequest('data');
-      Data.startAccount(snapshot, session.currentProfileId);
-      this.isDemo = false;
-      await this._startWorkspace();
+      try {
+        const session = await apiRequest('auth/session');
+        const { snapshot } = await apiRequest('data');
+        Data.startAccount(snapshot, session.currentProfileId);
+        this.isDemo = false;
+        await this._startWorkspace();
+      } catch (error) {
+        this._showStartupError(error);
+        throw error;
+      }
     });
+    applyTheme(getThemePreference());
+    if (window.lucide) window.lucide.createIcons();
+  },
+
+  _showAccountSetup(session) {
+    this._hideWorkspaceChrome();
+    const setup = session.setup || {};
+    const profileMissing = !setup.hasMainProfile;
+    const pinMissing = !setup.hasPin;
+    const householdMissing = !setup.hasHousehold;
+    this.elements.viewContainer.innerHTML = `
+      <section class="card max-w-xl mx-auto p-6 sm:p-9" aria-labelledby="setup-title">
+        <div class="flex justify-end mb-4">
+          <button type="button" class="theme-toggle context-theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
+        </div>
+        <p class="text-sm font-semibold text-sky-500 mb-2">ACCOUNT SETUP</p>
+        <h1 id="setup-title" class="text-2xl sm:text-3xl font-bold mb-2">Finish setting up your budget</h1>
+        <p class="text-slate-500 mb-6">Your progress is saved to your account. You can continue on this device without creating duplicate profiles or households.</p>
+        <form id="account-setup-form" class="space-y-4">
+          ${profileMissing ? `
+            <div>
+              <label class="form-label" for="setup-profile-name">Main profile name</label>
+              <input class="form-input" id="setup-profile-name" name="profileName" maxlength="80" autocomplete="name" required>
+            </div>
+          ` : ''}
+          ${pinMissing ? `
+            <div>
+              <label class="form-label" for="setup-pin">4-digit profile PIN</label>
+              <input class="form-input" id="setup-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+            </div>
+          ` : ''}
+          ${householdMissing ? `
+            <div>
+              <label class="form-label" for="setup-household-name">Household name</label>
+              <input class="form-input" id="setup-household-name" name="householdName" maxlength="100" placeholder="e.g. Our Household" required>
+            </div>
+          ` : ''}
+          <p id="setup-feedback" class="text-sm text-red-500" role="alert" hidden></p>
+          <button class="btn btn-primary w-full" type="submit">Continue setup</button>
+        </form>
+      </section>
+    `;
+    this.elements.viewContainer.querySelector('#account-setup-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('[type="submit"]');
+      const feedback = form.querySelector('#setup-feedback');
+      button.disabled = true;
+      feedback.hidden = true;
+      try {
+        await apiRequest('account/setup', {
+          method: 'POST',
+          body: Object.fromEntries(new FormData(form))
+        });
+        const { profiles } = await apiRequest('profiles');
+        this._showProfileChooser(profiles);
+      } catch (error) {
+        feedback.textContent = error.message || 'Could not finish setup. Please try again.';
+        feedback.hidden = false;
+        button.disabled = false;
+      }
+    });
+    applyTheme(getThemePreference());
+    if (window.lucide) window.lucide.createIcons();
   },
 
   _renderDemoControls() {
@@ -150,7 +225,10 @@ const App = {
           <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Demo Mode</span>
           <span class="font-normal text-slate-500 ml-2">Changes stay in memory and reset when you leave.</span>
         </p>
-        <a href="index.html" class="btn btn-secondary btn-sm">Exit demo</a>
+        <div class="flex items-center gap-2">
+          <button type="button" class="theme-toggle context-theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
+          <a href="index.html" class="btn btn-secondary btn-sm">Exit demo</a>
+        </div>
       </div>
     `;
   },
@@ -180,7 +258,7 @@ const App = {
         <h1 class="text-2xl font-bold mb-3">We couldn’t open your budget</h1>
         <p class="text-slate-500 mb-6" role="alert"></p>
         <div class="flex flex-wrap justify-center gap-3">
-          <button type="button" class="btn btn-primary" id="retry-startup">Try again</button>
+          <button type="button" class="btn btn-primary" id="retry-startup">Retry</button>
           <a class="btn btn-secondary" href="account.html">Back to account</a>
         </div>
       </section>
@@ -188,6 +266,8 @@ const App = {
     this.elements.viewContainer.querySelector('[role="alert"]').textContent =
       error.message || 'Check your connection and try again.';
     this.elements.viewContainer.querySelector('#retry-startup').addEventListener('click', () => location.reload());
+    applyTheme(getThemePreference());
+    if (window.lucide) window.lucide.createIcons();
   },
 
   async _loadAccountControls() {
@@ -217,14 +297,20 @@ const App = {
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       })[character]);
       this.elements.appContext.innerHTML = `
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="account-toolbar">
           <label class="sr-only" for="household-select">Active household</label>
-          <select id="household-select" class="form-select max-w-xs" aria-label="Active household">
+          <select id="household-select" class="form-select household-select" aria-label="Active household">
             ${households.map(household => `<option value="${escapeHTML(household.id)}" ${household.isCurrent ? 'selected' : ''}>${escapeHTML(household.name)} · ${escapeHTML(household.role)}</option>`).join('')}
           </select>
-          <span class="text-sm text-slate-500">Profile: <strong class="text-slate-800 dark:text-slate-100">${escapeHTML(activeProfile?.name || 'Profile')}</strong></span>
-          <button type="button" class="btn btn-secondary btn-sm" id="switch-profile">Switch profile</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="log-out">Log out</button>
+          <div class="active-profile" aria-label="Current profile">
+            <span class="profile-avatar" aria-hidden="true">${escapeHTML((activeProfile?.name || '?').trim().charAt(0).toUpperCase())}</span>
+            <strong>${escapeHTML(activeProfile?.name || 'Profile')}</strong>
+          </div>
+          <div class="account-toolbar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="switch-profile">Switch profile</button>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
+            <button type="button" class="btn btn-logout btn-sm" id="log-out">Log out</button>
+          </div>
         </div>
       `;
       this.elements.appContext.querySelector('#household-select').addEventListener('change', async event => {
@@ -261,6 +347,7 @@ const App = {
           event.currentTarget.disabled = false;
         }
       });
+      if (window.lucide) window.lucide.createIcons();
     } catch (error) {
       Toast.error(error.message || 'Could not load household controls.');
     }
@@ -293,13 +380,6 @@ const App = {
     // Close mobile nav when clicking a link
     this.elements.mobileNav?.querySelectorAll('[data-view]').forEach(link => {
       link.addEventListener('click', () => this._closeMobileMenu());
-    });
-
-    // Theme change listener
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (Data.getSettings().theme === 'system') {
-        this._applyTheme();
-      }
     });
 
     // Storage events (for multi-tab sync)
@@ -421,21 +501,36 @@ const App = {
    * @private
    */
   _applyTheme() {
-    const settings = Data.getSettings();
-    const root = document.documentElement;
-
-    if (settings.theme === 'dark') {
-      root.setAttribute('data-theme', 'dark');
-    } else if (settings.theme === 'light') {
-      root.setAttribute('data-theme', 'light');
-    } else {
-      root.removeAttribute('data-theme');
-    }
+    applyTheme(getThemePreference());
 
     // Re-initialize charts with new colors
     if (this.currentView && typeof this.currentView.refreshCharts === 'function') {
       this.currentView.refreshCharts();
     }
+  },
+
+  _setupThemeControls() {
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-theme-toggle]');
+      if (!button) return;
+      try {
+        const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        setThemePreference(current === 'dark' ? 'light' : 'dark');
+        if (this.currentView && typeof this.currentView.refreshCharts === 'function') {
+          this.currentView.refreshCharts();
+        }
+      } catch (error) {
+        Toast.error(error.message || 'Could not save your theme preference.');
+      }
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (getThemePreference() === 'system') {
+        applyTheme('system');
+        if (this.currentView && typeof this.currentView.refreshCharts === 'function') {
+          this.currentView.refreshCharts();
+        }
+      }
+    });
   },
 
   /**

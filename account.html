@@ -1,11 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b1220">
   <title>Account | Mulanacious Budget</title>
   <meta name="description" content="Sign in or create a Mulanacious Budget account.">
+  <script>
+    let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try {
+      const saved = localStorage.getItem('mulanacious-theme');
+      if (saved === 'light' || saved === 'dark') theme = saved;
+    } catch {}
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  </script>
+  <script>window.tailwind = window.tailwind || {}; window.tailwind.config = { darkMode: 'class' };</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +24,11 @@
 </head>
 <body class="app-shell min-h-screen">
   <main class="min-h-screen flex items-center justify-center p-4">
+    <button type="button" class="theme-toggle fixed top-4 right-4 z-50" data-theme-toggle aria-label="Switch to dark mode" title="Switch theme">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.463.402.807a6.5 6.5 0 0 0 8.268 8.268c.344-.215.829-.003.803.397z"></path>
+      </svg>
+    </button>
     <section class="card w-full max-w-lg p-6 sm:p-9" aria-labelledby="account-title">
       <a href="./index.html" class="inline-flex items-center gap-3 mb-8 text-slate-100 hover:opacity-80">
         <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">

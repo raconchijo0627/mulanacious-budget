@@ -11,6 +11,9 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character =>
 export function renderProfileChooser(container, profiles, onSelected) {
   container.innerHTML = `
     <section class="card max-w-3xl mx-auto p-6 sm:p-10" aria-labelledby="profile-chooser-title">
+      <div class="flex justify-end mb-4">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
+      </div>
       <p class="text-sm font-semibold text-sky-500 mb-2">PROFILE ACCESS</p>
       <h2 id="profile-chooser-title" class="text-3xl font-bold mb-2">Who’s budgeting?</h2>
       <p class="text-slate-500 mb-7">Choose a profile and enter its 4-digit PIN.</p>
@@ -29,7 +32,7 @@ export function renderProfileChooser(container, profiles, onSelected) {
       <div id="profile-pin-panel" class="hidden mt-6 border-t border-border pt-5"></div>
       <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
         <button type="button" id="forgot-main-pin" class="text-sm text-sky-500 hover:underline">Forgot the main profile PIN?</button>
-        <button type="button" id="profile-logout" class="btn btn-ghost">Log out</button>
+        <button type="button" id="profile-logout" class="btn btn-logout">Log out</button>
       </div>
     </section>
   `;

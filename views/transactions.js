@@ -141,9 +141,9 @@ export class TransactionsView {
 
         <!-- Filter Bar -->
         <div class="filter-bar" role="search" aria-label="Transaction filters">
-          <div class="filter-group flex-1 min-w-[200px]">
+          <div class="filter-group search-field flex-1 min-w-[200px]">
             <label for="filter-search" class="sr-only">Search transactions</label>
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3"></i>
+            <i data-lucide="search" class="search-icon w-4 h-4 text-slate-400" aria-hidden="true"></i>
             <input type="search" id="filter-search" class="form-input pl-10" placeholder="Search note, category, member..." value="${this.filters.search}" aria-label="Search transactions">
           </div>
           <div class="filter-group">
@@ -190,6 +190,17 @@ export class TransactionsView {
           <div id="transactions-list" class="divide-y divide-slate-200">
             <!-- Transactions rendered here -->
           </div>
+          <div id="empty-state" class="empty-state" hidden aria-live="polite">
+            <i id="empty-state-icon" data-lucide="receipt-text" class="text-slate-400" aria-hidden="true"></i>
+            <h3 id="empty-state-title">No transactions yet</h3>
+            <p id="empty-state-message">Add your first transaction to start tracking your budget.</p>
+            <div id="empty-state-actions">
+              ${canCreate ? `<button class="btn btn-primary" data-action="add-transaction" data-tour="add-transaction">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Transaction
+              </button>` : ''}
+            </div>
+          </div>
           <!-- Pagination -->
           <div id="pagination" class="p-4 border-t border-slate-200 flex items-center justify-between" style="display: none;">
             <p class="text-sm text-slate-500" id="pagination-info"></p>
@@ -204,20 +215,6 @@ export class TransactionsView {
           </div>
         </section>
 
-        <!-- Primary Empty State -->
-        <div id="empty-state" class="empty-state h-full flex items-center justify-center" aria-live="polite">
-          <div class="empty-state h-full flex items-center justify-center p-12" data-empty-state="transactions">
-            <div class="text-center space-y-4">
-              <i data-lucide="list" class="w-12 h-12 mx-auto mb-4 opacity-30 text-slate-400"></i>
-              <h3 class="text-lg font-medium text-slate-500">No transactions found</h3>
-              <p class="mt-2 text-slate-400">Try adjusting your filters or add a new transaction</p>
-              ${canCreate ? `<button class="btn btn-primary mt-4" data-action="add-transaction" data-tour="add-transaction" title="Click to add your first income or expense entry (shortcut: T)">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                Add Transaction
-              </button>` : ''}
-            </div>
-          </div>
-        </div>
       </div>
     `;
   }
@@ -230,6 +227,15 @@ export class TransactionsView {
     // Add transaction button
     container.querySelectorAll('[data-action="add-transaction"]').forEach(btn => {
       btn.addEventListener('click', () => this.openAddModal());
+    });
+    container.querySelector('[data-action="clear-filters"]')?.addEventListener('click', () => {
+      this.filters = { type: 'all', category: 'all', member: 'all', search: '', sort: 'date-desc' };
+      container.querySelector('#filter-search').value = '';
+      container.querySelector('#filter-type').value = 'all';
+      container.querySelector('#filter-category').value = 'all';
+      container.querySelector('#filter-member').value = 'all';
+      container.querySelector('#filter-sort').value = 'date-desc';
+      this._refreshList(container);
     });
 
     // Filter controls
@@ -305,19 +311,37 @@ export class TransactionsView {
 
     if (total === 0) {
       listEl.innerHTML = '';
-      emptyState.classList.remove('hidden');
+      emptyState.hidden = false;
       pagination.style.display = 'none';
-      // Hide primary empty state when filtered to zero
-      const primaryEmpty = document.getElementById('empty-state');
-      if (primaryEmpty) primaryEmpty.classList.add('hidden');
+      const hasTransactions = this.transactions.length > 0;
+      emptyState.querySelector('#empty-state-icon').dataset.lucide = hasTransactions ? 'search-x' : 'receipt-text';
+      emptyState.querySelector('#empty-state-title').textContent = hasTransactions
+        ? 'No matching transactions'
+        : 'No transactions yet';
+      emptyState.querySelector('#empty-state-message').textContent = hasTransactions
+        ? 'Try changing your search or filters.'
+        : 'Add your first transaction to start tracking your budget.';
+      emptyState.querySelector('#empty-state-actions').innerHTML = hasTransactions
+        ? '<button type="button" class="btn btn-secondary" data-action="clear-filters">Clear filters</button>'
+        : (Data.mode !== 'account' || this.app.currentRole !== 'Viewer'
+          ? '<button type="button" class="btn btn-primary" data-action="add-transaction"><i data-lucide="plus" class="w-4 h-4"></i>Add Transaction</button>'
+          : '');
+      emptyState.querySelector('[data-action="clear-filters"]')?.addEventListener('click', () => {
+        this.filters = { type: 'all', category: 'all', member: 'all', search: '', sort: 'date-desc' };
+        document.querySelector('#filter-search').value = '';
+        document.querySelector('#filter-type').value = 'all';
+        document.querySelector('#filter-category').value = 'all';
+        document.querySelector('#filter-member').value = 'all';
+        document.querySelector('#filter-sort').value = 'date-desc';
+        this._refreshList(this.app.elements.viewContainer);
+      });
+      emptyState.querySelector('[data-action="add-transaction"]')?.addEventListener('click', () => this.openAddModal());
+      if (window.lucide) window.lucide.createIcons({ nodes: [emptyState] });
       return;
     }
 
-    emptyState.classList.add('hidden');
+    emptyState.hidden = true;
     pagination.style.display = 'flex';
-    // Show primary empty state only when there are no transactions at all
-    const primaryEmptyEl = document.getElementById('empty-state');
-    if (primaryEmptyEl) primaryEmptyEl.classList.add('hidden');
 
     paginationInfo.textContent = `Showing ${start + 1}-${end} of ${total}`;
     prevBtn.disabled = this.currentPage === 1;

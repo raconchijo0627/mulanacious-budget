@@ -10,6 +10,16 @@
   <meta property="og:title" content="Mulanacious Budget">
   <meta property="og:description" content="Track spending, plan budgets, and reach savings goals together.">
   <meta name="twitter:card" content="summary">
+  <script>
+    let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try {
+      const saved = localStorage.getItem('mulanacious-theme');
+      if (saved === 'light' || saved === 'dark') theme = saved;
+    } catch {}
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  </script>
+  <script>window.tailwind = window.tailwind || {}; window.tailwind.config = { darkMode: 'class' };</script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -67,9 +77,14 @@
           <a href="#how-it-works" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">How it works</a>
           <a href="#faq" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">FAQ</a>
         </div>
-        <div class="hidden sm:flex items-center gap-2">
-          <a href="app.html?demo=1" class="btn btn-secondary btn-sm">Try Demo</a>
-          <a href="account.html" class="btn btn-primary btn-sm">Log In / Sign Up</a>
+        <div class="flex items-center gap-2">
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch theme">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.463.402.807a6.5 6.5 0 0 0 8.268 8.268c.344-.215.829-.003.803.397z"></path>
+            </svg>
+          </button>
+          <a href="app.html?demo=1" class="btn btn-secondary btn-sm hidden sm:inline-flex">Try Demo</a>
+          <a href="account.html" class="btn btn-primary btn-sm hidden sm:inline-flex">Log In / Sign Up</a>
         </div>
       </div>
     </nav>
@@ -442,6 +457,19 @@
       window.lucide.createIcons();
     }
     document.getElementById('current-year').textContent = new Date().getFullYear();
+  </script>
+  <script type="module">
+    import { applyTheme, getThemePreference, setThemePreference } from './theme.js';
+    applyTheme(getThemePreference());
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        setThemePreference(current === 'dark' ? 'light' : 'dark');
+      });
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (getThemePreference() === 'system') applyTheme('system');
+    });
   </script>
 </body>
 </html>

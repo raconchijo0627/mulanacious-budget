@@ -287,6 +287,17 @@ async function createVerifiedAccount(client, challenge) {
   if (existing[0] || payload.alreadyExists) {
     throw new HttpError(400, "The code is invalid or expired. Request a new code.", "INVALID_CODE");
   }
+  const { rows: invitations } = payload.inviteId
+    ? await client.query(
+      `SELECT id, household_id, role FROM invites
+        WHERE id = $1 AND email = $2 AND accepted_at IS NULL AND cancelled_at IS NULL AND expires_at > now()
+        FOR UPDATE`,
+      [payload.inviteId, challenge.email],
+    )
+    : { rows: [] };
+  if (payload.inviteId && !invitations[0]) {
+    throw new HttpError(400, "Invitation is invalid or expired.", "INVALID_INVITE");
+  }
   const userResult = await client.query(
     `INSERT INTO users (email, username, password_hash) VALUES ($1, $2, $3) RETURNING id`,
     [challenge.email, payload.username, payload.passwordHash],
@@ -297,6 +308,29 @@ async function createVerifiedAccount(client, challenge) {
      VALUES ($1, $2, '', true, $3) RETURNING id`,
     [userId, payload.name, payload.pinHash],
   );
+  if (invitations[0]) {
+    const invitation = invitations[0];
+    await client.query(
+      "INSERT INTO memberships (household_id, user_id, role) VALUES ($1, $2, $3)",
+      [invitation.household_id, userId, invitation.role],
+    );
+    await client.query(
+      `INSERT INTO budget_members
+         (id, household_id, profile_id, name, color, avatar, is_primary, role, created_by_profile_id)
+       VALUES ($1, $2, $3, $4, '#0EA5E9', '', true, $5, $6)
+       ON CONFLICT (household_id, profile_id) WHERE profile_id IS NOT NULL DO NOTHING`,
+      [
+        profileResult.rows[0].id,
+        invitation.household_id,
+        profileResult.rows[0].id,
+        payload.name,
+        invitation.role,
+        profileResult.rows[0].id,
+      ],
+    );
+    await client.query("UPDATE invites SET accepted_at = now() WHERE id = $1", [invitation.id]);
+    return { userId, householdId: invitation.household_id, inviteAccepted: true };
+  }
   const defaults = defaultHouseholdSettings();
   const householdResult = await client.query(
     `INSERT INTO households (name, currency, timezone)
@@ -308,7 +342,7 @@ async function createVerifiedAccount(client, challenge) {
     [householdResult.rows[0].id, userId],
   );
   await seedHouseholdData(client, householdResult.rows[0].id, profileResult.rows[0].id);
-  return userId;
+  return { userId, householdId: householdResult.rows[0].id, inviteAccepted: false };
 }
 
 const INITIAL_CATEGORIES = [
@@ -347,8 +381,8 @@ async function seedHouseholdData(client, householdId, profileId) {
   }
 }
 
-async function authenticatedResult(client, userId, trustDevice) {
-  const session = await createSession(client, userId);
+async function authenticatedResult(client, userId, trustDevice, householdId = undefined) {
+  const session = await createSession(client, userId, householdId);
   const trusted = trustDevice ? await addTrustedDevice(client, userId) : null;
   return {
     sessionToken: session.token,
@@ -365,6 +399,19 @@ async function authSignup(req, res, body) {
   const userPin = validatePin(body.pin);
   await enforceLimit(`signup-ip:${getClientAddress(req)}`, 5);
   await enforceLimit(`signup-email:${emailAddress}`, 3);
+  let inviteId = null;
+  if (body.inviteToken !== undefined) {
+    if (typeof body.inviteToken !== "string" || body.inviteToken.length < 20 || body.inviteToken.length > 200) {
+      throw invalid("Invitation token is invalid.");
+    }
+    const { rows: invitations } = await getPool().query(
+      `SELECT id FROM invites
+        WHERE token_hash = $1 AND email = $2 AND accepted_at IS NULL AND cancelled_at IS NULL AND expires_at > now()`,
+      [hashToken(body.inviteToken), emailAddress],
+    );
+    if (!invitations[0]) throw new HttpError(400, "Invitation is invalid or expired.", "INVALID_INVITE");
+    inviteId = invitations[0].id;
+  }
   const [passwordHash, pinHash] = await Promise.all([hashSecret(password), hashSecret(userPin)]);
   const { rows } = await getPool().query(
     "SELECT id FROM users WHERE email = $1 OR lower(username) = $2",
@@ -375,20 +422,24 @@ async function authSignup(req, res, body) {
     name,
     passwordHash,
     pinHash,
+    inviteId,
     alreadyExists: Boolean(rows[0]),
   });
   return { challengeId };
 }
 
 async function authVerifyEmail(body, res) {
-  let userId;
   const trustDevice = body.trustDevice === true;
   try {
     const result = await withTransaction(async (client) => {
       const challenge = await verifyChallenge(client, body.challengeId, body.code, "signup");
       if (challenge.invalidCode) return { invalid: true };
-      userId = await createVerifiedAccount(client, challenge);
-      return authenticatedResult(client, userId, trustDevice);
+      const account = await createVerifiedAccount(client, challenge);
+      const authenticated = await authenticatedResult(client, account.userId, trustDevice, account.householdId);
+      return {
+        ...authenticated,
+        response: { ...authenticated.response, inviteAccepted: account.inviteAccepted },
+      };
     });
     if (result.invalid) throw new HttpError(400, "The code is invalid or expired. Request a new code.", "INVALID_CODE");
     authResponse(res, result.sessionToken, result.trustedToken);
@@ -499,6 +550,15 @@ async function authResetPassword(body) {
 async function authSession(req) {
   try {
     const session = await requireSession(req);
+    const { rows: setupRows } = await getPool().query(
+      `SELECT
+         EXISTS (SELECT 1 FROM memberships WHERE user_id = $1) AS "hasHousehold",
+         EXISTS (SELECT 1 FROM profiles WHERE user_id = $1 AND is_main) AS "hasMainProfile",
+         EXISTS (SELECT 1 FROM profiles WHERE user_id = $1 AND is_main AND pin_hash IS NOT NULL) AS "hasPin"`,
+      [session.user_id],
+    );
+    const setup = setupRows[0];
+    const setupComplete = setup.hasHousehold && setup.hasMainProfile && setup.hasPin;
     const { rows: membership } = session.household_id
       ? await getPool().query(
         "SELECT role FROM memberships WHERE household_id = $1 AND user_id = $2",
@@ -509,7 +569,9 @@ async function authSession(req) {
     return {
       authenticated: true,
       user: { id: session.user_id, email: session.email, username: session.username },
-      needsProfileSelection: !active,
+      setupComplete,
+      setup,
+      needsProfileSelection: !active || !setupComplete,
       currentProfileId: active ? session.profile_id : null,
       currentHouseholdId: membership[0] ? session.household_id : null,
     };
@@ -517,6 +579,76 @@ async function authSession(req) {
     if (error.status === 401) return { authenticated: false };
     throw error;
   }
+}
+
+async function accountSetup(req, body) {
+  const session = await requireSession(req);
+  const profileName = body.profileName === undefined ? null : text(body.profileName, "Profile name", { max: 80 });
+  const profilePin = body.pin === undefined ? null : validatePin(body.pin);
+  const householdName = body.householdName === undefined
+    ? null
+    : text(body.householdName, "Household name", { max: 100 });
+
+  const result = await withTransaction(async (client) => {
+    await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [session.user_id]);
+    const { rows: profiles } = await client.query(
+      "SELECT id, name, pin_hash FROM profiles WHERE user_id = $1 AND is_main FOR UPDATE",
+      [session.user_id],
+    );
+    let profile = profiles[0];
+    if (!profile) {
+      if (!profileName || !profilePin) {
+        throw invalid("Enter a profile name and 4-digit PIN to finish setup.");
+      }
+      const pinHash = await hashSecret(profilePin);
+      const { rows } = await client.query(
+        `INSERT INTO profiles (user_id, name, avatar, is_main, pin_hash)
+         VALUES ($1, $2, '', true, $3) RETURNING id, name`,
+        [session.user_id, profileName, pinHash],
+      );
+      profile = rows[0];
+    } else if (!profile.pin_hash) {
+      if (!profilePin) throw invalid("Enter a 4-digit PIN to finish setting up your profile.");
+      const pinHash = await hashSecret(profilePin);
+      await client.query("UPDATE profiles SET pin_hash = $2 WHERE id = $1", [profile.id, pinHash]);
+    }
+
+    const { rows: memberships } = await client.query(
+      `SELECT h.id, h.name, m.role FROM memberships m
+         JOIN households h ON h.id = m.household_id
+        WHERE m.user_id = $1 ORDER BY m.joined_at, h.id LIMIT 1`,
+      [session.user_id],
+    );
+    let household = memberships[0];
+    if (!household) {
+      if (!householdName) throw invalid("Enter a household name to finish setup.");
+      const defaults = defaultHouseholdSettings();
+      const { rows } = await client.query(
+        `INSERT INTO households (name, currency, timezone) VALUES ($1, $2, $3) RETURNING id, name`,
+        [householdName, defaults.currency, defaults.timezone],
+      );
+      household = { ...rows[0], role: "Owner" };
+      await client.query(
+        "INSERT INTO memberships (household_id, user_id, role) VALUES ($1, $2, 'Owner')",
+        [household.id, session.user_id],
+      );
+      await seedHouseholdData(client, household.id, profile.id);
+    } else {
+      await client.query(
+        `INSERT INTO budget_members
+           (id, household_id, profile_id, name, color, avatar, is_primary, role, created_by_profile_id)
+         VALUES ($1, $2, $3, $4, '#0EA5E9', '', true, $5, $6)
+         ON CONFLICT (household_id, profile_id) WHERE profile_id IS NOT NULL DO NOTHING`,
+        [profile.id, household.id, profile.id, profile.name, household.role, profile.id],
+      );
+    }
+    await client.query(
+      "UPDATE sessions SET household_id = $2, profile_id = NULL WHERE id = $1",
+      [session.session_id, household.id],
+    );
+    return { setupComplete: true, needsProfileSelection: true };
+  });
+  return result;
 }
 
 async function authLogout(req, res, all = false) {
@@ -875,13 +1007,17 @@ async function householdInviteAccept(req, body) {
       [hashToken(body.token)],
     );
     const invite = rows[0];
-    if (!invite || invite.accepted_at || invite.cancelled_at || invite.expires_at <= new Date() || invite.email !== session.email) {
+    if (!invite || invite.cancelled_at || invite.email !== session.email ||
+        (!invite.accepted_at && invite.expires_at <= new Date())) {
       throw new HttpError(400, "Invitation is invalid or expired.", "INVALID_INVITE");
     }
     const membership = await client.query(
       "SELECT 1 FROM memberships WHERE household_id = $1 AND user_id = $2",
       [invite.household_id, session.user_id],
     );
+    if (invite.accepted_at && !membership.rows[0]) {
+      throw new HttpError(400, "Invitation is invalid or expired.", "INVALID_INVITE");
+    }
     if (!membership.rows[0]) {
       await client.query(
         "INSERT INTO memberships (household_id, user_id, role) VALUES ($1, $2, $3)",
@@ -1346,6 +1482,7 @@ async function dispatch(req, res, body) {
   if (path === "/api/auth/logout" && method === "POST") return authLogout(req, res);
   if (path === "/api/auth/logout-all" && method === "POST") return authLogout(req, res, true);
 
+  if (path === "/api/account/setup" && method === "POST") return accountSetup(req, body);
   if (path === "/api/profiles" && method === "GET") return profilesList(req);
   if (path === "/api/profiles" && method === "POST") return profileCreate(req, body);
   if (path === "/api/profiles/select" && method === "POST") return profileSelect(req, body);

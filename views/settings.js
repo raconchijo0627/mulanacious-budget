@@ -7,6 +7,7 @@ import { Modal } from '../components/modal.js';
 import { Toast } from '../components/toast.js';
 import { Data } from '../data.js';
 import { apiRequest } from '../api-client.js';
+import { getThemePreference, setThemePreference } from '../theme.js';
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -138,13 +139,13 @@ export class SettingsView {
             <div class="setting-row">
               <div class="setting-info">
                 <p class="setting-label">Theme</p>
-                <p class="setting-description">Color scheme for the application</p>
+                <p class="setting-description">System Default follows your device. Light or Dark is remembered on this device.</p>
               </div>
               <div class="setting-control">
-                <select id="setting-theme" class="form-select w-48" aria-label="Theme" ${accountMode && currentRole !== 'Owner' ? 'disabled' : ''}>
-                  <option value="system" ${settings.theme === 'system' ? 'selected' : ''}>System Default</option>
-                  <option value="light" ${settings.theme === 'light' ? 'selected' : ''}>Light</option>
-                  <option value="dark" ${settings.theme === 'dark' ? 'selected' : ''}>Dark</option>
+                <select id="setting-theme" class="form-select w-48" aria-label="Theme">
+                  <option value="system" ${getThemePreference() === 'system' ? 'selected' : ''}>System Default</option>
+                  <option value="light" ${getThemePreference() === 'light' ? 'selected' : ''}>Light</option>
+                  <option value="dark" ${getThemePreference() === 'dark' ? 'selected' : ''}>Dark</option>
                 </select>
               </div>
             </div>
@@ -625,10 +626,14 @@ export class SettingsView {
       e.currentTarget.disabled = false;
     });
 
-    container.querySelector('#setting-theme')?.addEventListener('change', async (e) => {
-      e.currentTarget.disabled = true;
-      await saveSetting({ theme: e.currentTarget.value }, 'Theme updated');
-      e.currentTarget.disabled = false;
+    container.querySelector('#setting-theme')?.addEventListener('change', (e) => {
+      try {
+        setThemePreference(e.currentTarget.value);
+        this.app.currentView?.refreshCharts?.();
+        Toast.success('Theme updated');
+      } catch (error) {
+        Toast.error(error.message || 'Could not save your theme preference.');
+      }
     });
 
     container.querySelector('#setting-family-mode')?.addEventListener('click', async (e) => {
