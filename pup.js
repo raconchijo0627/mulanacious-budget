@@ -1,27 +1,37 @@
 /* Puppy logo whose eyes follow the cursor, also used as the tab icon. */
 (() => {
   const SRC = new URL('pup-head.png', document.currentScript.src).href;
-  // Eye positions on the 256 x 256 head image
-  const EYES = [{ x: 120, y: 103, rx: 13.5, ry: 11.5 }, { x: 188.5, y: 102, rx: 11.5, ry: 11.5 }];
+  // Eye shapes on the artwork, in its original 1024 x 1024 coordinates.
+  // shape = the visible eyeball, (x, y, r) = the iris that moves inside it.
+  const EYES = [
+    { x: 473, y: 467, r: 52, shape: [[425,457],[433,430],[455,415],[483,413],[510,422],[528,443],[540,470],[535,490],[520,510],[497,520],[467,522],[443,513],[427,490]] },
+    { x: 765, y: 459, r: 46, shape: [[723,440],[735,418],[758,410],[785,412],[805,423],[817,443],[818,467],[808,487],[792,503],[768,508],[748,505],[738,493],[728,487],[722,467]] }
+  ];
+  const BOX = { x: 5, y: 8, size: 1010 }; // square crop around the head
+  const REACH = { x: 15, y: 11 };         // how far the irises travel
+  const SHRINK = .88;                     // leaves a little white to move into
+  const path = pts => 'M' + pts.join('L') + 'Z';
   const NS = 'http://www.w3.org/2000/svg';
+  const art = `<image href="${SRC}" width="1024" height="1024"/>`;
 
   const eyeMarkup = (e, i, id) => `
-    <clipPath id="${id}-${i}"><ellipse cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}"/></clipPath>
-    <ellipse cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" fill="#b8a596"/>
-    <g clip-path="url(#${id}-${i})"><g class="iris">
-      <circle cx="${e.x}" cy="${e.y}" r="9.8" fill="#24120c"/>
-      <circle cx="${e.x - 2.8}" cy="${e.y - 3}" r="2.4" fill="#fff"/>
+    <clipPath id="${id}s${i}"><path d="${path(e.shape)}"/></clipPath>
+    <clipPath id="${id}i${i}"><circle cx="${e.x}" cy="${e.y}" r="${e.r}"/></clipPath>
+    <path d="${path(e.shape)}" fill="#f1ebea"/>
+    <g clip-path="url(#${id}s${i})"><g class="iris">
+      <g transform="translate(${e.x} ${e.y}) scale(${SHRINK}) translate(${-e.x} ${-e.y})">
+        <g clip-path="url(#${id}i${i})">${art}</g>
+      </g>
     </g></g>
-    <ellipse cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" fill="none" stroke="#1d0f0a" stroke-width="2.4"/>`;
+    <path d="${path(e.shape)}" fill="none" stroke="#2a1712" stroke-width="7" stroke-linejoin="round"/>`;
 
   const logos = [...document.querySelectorAll('.mark, .brand-mark')].map((box, n) => {
-    Object.assign(box.style, { background: 'none', boxShadow: 'none', width: '3.25rem', height: '3.25rem' });
+    Object.assign(box.style, { background: 'none', boxShadow: 'none', width: '3.5rem', height: '3.5rem' });
     const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 256 244');
+    svg.setAttribute('viewBox', `${BOX.x} ${BOX.y} ${BOX.size} ${BOX.size}`);
     svg.setAttribute('aria-hidden', 'true');
     svg.style.cssText = 'width:100%;height:100%;display:block';
-    svg.innerHTML = `<image href="${SRC}" width="256" height="256"/>` +
-      EYES.map((e, i) => eyeMarkup(e, i, 'pup' + n)).join('');
+    svg.innerHTML = art + EYES.map((e, i) => eyeMarkup(e, i, 'pup' + n)).join('');
     box.replaceChildren(svg);
     return { svg, irises: [...svg.querySelectorAll('.iris')] };
   });
@@ -36,21 +46,23 @@
 
   function drawIcon(look) {
     if (!photo.complete || !photo.naturalWidth) return;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, 64, 64);
-    ctx.setTransform(.25, 0, 0, .25, 0, 1.5);
-    ctx.drawImage(photo, 0, 0, 256, 256);
+    const k = 64 / BOX.size, full = () => ctx.drawImage(photo, 0, 0, 1024, 1024);
+    ctx.setTransform(k, 0, 0, k, -BOX.x * k, -BOX.y * k);
+    ctx.clearRect(0, 0, 1024, 1024 + BOX.y);
+    full();
     for (const e of EYES) {
+      const shape = new Path2D(path(e.shape));
       ctx.save();
+      ctx.fillStyle = '#f1ebea';
+      ctx.fill(shape);
+      ctx.clip(shape);
+      ctx.translate(e.x + look.x * REACH.x, e.y + look.y * REACH.y);
+      ctx.scale(SHRINK, SHRINK);
+      ctx.translate(-e.x, -e.y);
       ctx.beginPath();
-      ctx.ellipse(e.x, e.y, e.rx + 2, e.ry + 2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#b8a596';
-      ctx.fill();
+      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
       ctx.clip();
-      ctx.beginPath();
-      ctx.arc(e.x + look.x * 6, e.y + look.y * 4, 10, 0, Math.PI * 2);
-      ctx.fillStyle = '#24120c';
-      ctx.fill();
+      full();
       ctx.restore();
     }
     try { link.type = 'image/png'; link.href = canvas.toDataURL(); } catch { /* opened as a local file */ }
@@ -81,8 +93,8 @@
       if (!r.width) return;
       irises.forEach((iris, i) => {
         const e = EYES[i];
-        const look = aim(r.left + e.x / 256 * r.width, r.top + e.y / 244 * r.height, pointer.x, pointer.y);
-        iris.setAttribute('transform', `translate(${look.x * 5.5} ${look.y * 4})`);
+        const look = aim(r.left + (e.x - BOX.x) / BOX.size * r.width, r.top + (e.y - BOX.y) / BOX.size * r.height, pointer.x, pointer.y);
+        iris.setAttribute('transform', `translate(${look.x * REACH.x} ${look.y * REACH.y})`);
       });
     });
     const shown = logos.find(l => l.svg.getBoundingClientRect().width);
