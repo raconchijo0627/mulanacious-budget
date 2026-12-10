@@ -19,456 +19,567 @@
     document.documentElement.dataset.theme = theme;
     document.documentElement.classList.toggle('dark', theme === 'dark');
   </script>
-  <script>window.tailwind = window.tailwind || {}; window.tailwind.config = { darkMode: 'class' };</script>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
   <!-- Google Fonts: Outfit (headings) + Work Sans (body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="./styles.css">
   <style>
-    .hero-gradient {
-      background: linear-gradient(135deg, #0369A1 0%, var(--primary-dark) 52%, #0F172A 100%);
+    :root{--bg:#fff;--soft:#f1f7f8;--ink:#0b2233;--muted:#4a6272;--line:#d8e5e9;--brand:#0c4a6e;--on-brand:#fff;--mint:#047857;--fill:#10b981;--warn:#b45309;--warn-fill:#f59e0b}
+    :root[data-theme="dark"]{--bg:#06141f;--soft:#0b1f2d;--ink:#eaf4f7;--muted:#9fb7c4;--line:#1c3546;--brand:#7dd3fc;--on-brand:#06141f;--mint:#6ee7b7;--warn:#fbbf24;color-scheme:dark}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;scroll-padding-top:5rem}
+    body{background:var(--bg);color:var(--ink);font:400 1rem/1.6 "Work Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    h1,h2,h3,h4,.logo,.big{font-family:Outfit,system-ui,sans-serif;line-height:1.15}
+    h1{font-size:clamp(2.5rem,6vw,4.25rem);font-weight:900;letter-spacing:-.025em;text-wrap:balance}
+    h2{font-size:clamp(1.9rem,3.5vw,2.6rem);font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+    h3{font-size:1.2rem;font-weight:600}
+    h4{font-size:1.05rem;font-weight:600}
+    a{color:inherit;text-decoration:none}
+    svg{display:block;width:1.35rem;height:1.35rem;flex:none}
+    :focus-visible{outline:3px solid var(--fill);outline-offset:3px}
+    .wrap{width:min(100% - 2rem,72rem);margin-inline:auto}
+    section{padding-block:clamp(4rem,8vw,7rem)}
+    .lead{color:var(--muted);font-size:1.125rem;max-width:34rem;margin-top:1rem}
+    .skip{position:absolute;left:1rem;top:-5rem;z-index:100;background:var(--brand);color:var(--on-brand);padding:.6rem 1rem;border-radius:.5rem}
+    .skip:focus{top:1rem}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:0 1.4rem;border-radius:999px;border:1.5px solid transparent;font-weight:600;white-space:nowrap;transition:filter .15s,background .15s}
+    .btn-main{background:var(--brand);color:var(--on-brand)}
+    .btn-main:hover{filter:brightness(1.15)}
+    .btn-alt{border-color:var(--line);color:var(--ink)}
+    .btn-alt:hover{background:var(--soft)}
+    .btn-sm{min-height:2.5rem;padding:0 1rem;font-size:.9rem}
+    .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+
+    header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:4.25rem}
+    .logo{display:flex;align-items:center;gap:.6rem;font-weight:900;font-size:1.2rem}
+    .mark{display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.7rem;background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff;flex:none}
+    .links{display:flex;gap:1.75rem;font-size:.925rem;font-weight:500;color:var(--muted)}
+    .links a:hover{color:var(--ink)}
+    .tools{display:flex;align-items:center;gap:.5rem}
+    .icon-btn{display:grid;place-items:center;width:2.75rem;height:2.75rem;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+    .icon-btn:hover{background:var(--soft)}
+    .menu{display:none;position:relative}
+    .menu summary{list-style:none}
+    .menu summary::-webkit-details-marker{display:none}
+    .menu nav{position:absolute;right:0;top:3.25rem;width:15rem;display:grid;padding:.5rem;background:var(--bg);border:1px solid var(--line);border-radius:1rem;box-shadow:0 16px 40px rgb(3 20 33/.22)}
+    .menu nav a{padding:.7rem .9rem;border-radius:.6rem;font-weight:500}
+    .menu nav a:hover{background:var(--soft)}
+
+    .hero{background:var(--soft)}
+    .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:3.5rem;align-items:center}
+    .note{margin-top:1.25rem;color:var(--muted);font-size:.9rem}
+
+    .month{background:#0b3550;color:#fff;border-radius:1.5rem;padding:1.75rem;box-shadow:0 30px 60px -25px rgb(3 40 66/.6)}
+    .month figcaption{display:flex;justify-content:space-between;gap:1rem;font-size:.875rem;color:#b9d3e3}
+    .big{font-size:clamp(2.6rem,5vw,3.4rem);font-weight:700;margin-top:1rem;font-variant-numeric:tabular-nums}
+    .month .sub{color:#b9d3e3;font-size:.9rem}
+    .split{display:flex;gap:3px;height:.8rem;margin:1.25rem 0 .75rem;border-radius:999px;overflow:hidden}
+    .key{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;list-style:none;font-size:.825rem}
+    .key li::before{content:"";display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.4rem;background:var(--c)}
+    .rows{list-style:none;margin-top:1.5rem;border-top:1px solid rgb(255 255 255/.15)}
+    .rows li{padding-top:1rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+    .rows div{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.4rem}
+    .track{height:.4rem;border-radius:9px;background:rgb(255 255 255/.14)}
+    .track i{display:block;height:100%;border-radius:9px;width:var(--w);background:var(--c,var(--c-left))}
+
+    .groups{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:3rem}
+    .group{border:1px solid var(--line);border-radius:1.25rem;padding:1.75rem}
+    .group>h3{padding-bottom:1rem;border-bottom:1px solid var(--line)}
+    .group ul{list-style:none}
+    .group li{display:flex;gap:1rem;padding-top:1.5rem}
+    .group p,.steps p{color:var(--muted)}
+    .ico{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.75rem;background:var(--soft);color:var(--mint);flex:none}
+
+    #how-it-works{background:var(--soft)}
+    .steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem}
+    .steps li{counter-increment:s;border-top:2px solid var(--line);padding-top:1.25rem}
+    .steps li::before{content:counter(s);display:block;font:700 2.5rem/1 Outfit,sans-serif;color:var(--mint);margin-bottom:1rem}
+    .steps h3{margin-bottom:.4rem}
+
+    #faq .wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:3rem;align-items:start}
+    details[name="faq"]{border-bottom:1px solid var(--line)}
+    details[name="faq"] summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.25rem 0;cursor:pointer;list-style:none}
+    details[name="faq"] summary::-webkit-details-marker{display:none}
+    details[name="faq"] summary::after{content:"+";font-size:1.5rem;color:var(--mint)}
+    details[name="faq"][open] summary::after{content:"\2212"}
+    details[name="faq"] p{color:var(--muted);padding-bottom:1.25rem;max-width:40rem}
+    summary h3{font-size:1.05rem}
+
+    .cta{background:#0b3550;color:#fff;text-align:center}
+    .cta p{color:#c4dbe8;max-width:34rem;margin:1rem auto 0}
+    .cta .actions{justify-content:center}
+    .cta .btn-main{background:#6ee7b7;color:#06241a}
+    .cta .btn-alt{color:#fff;border-color:rgb(255 255 255/.35)}
+    .cta .btn-alt:hover{background:rgb(255 255 255/.1)}
+
+    footer{background:#06141f;color:#9fb7c4;padding-block:3.5rem 2rem;font-size:.9rem}
+    footer .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:2rem}
+    footer .logo,footer h2{color:#fff}
+    footer h2{font-size:1rem;margin-bottom:.5rem;letter-spacing:0}
+    footer ul{list-style:none}
+    footer li a{display:inline-block;padding:.25rem 0}
+    footer a:hover{color:#fff}
+    footer .end{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid #1c3546}
+
+    @media (max-width:60rem){
+      .links,.tools>.btn{display:none}
+      .menu{display:block}
+      .hero .wrap,#faq .wrap{grid-template-columns:minmax(0,1fr)}
+      .groups,.steps{grid-template-columns:1fr}
+      footer .cols{grid-template-columns:1fr 1fr}
     }
-    .hero-secondary {
-      background: rgb(255 255 255 / 0.1);
-      border: 1px solid rgb(255 255 255 / 0.25);
-      color: white;
+    @media (max-width:30rem){
+      .actions .btn{width:100%}
+      .logo{font-size:1rem}
+      .month,.group{padding:1.25rem}
     }
-    .hero-secondary:hover {
-      background: rgb(255 255 255 / 0.18);
-      border-color: rgb(255 255 255 / 0.4);
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+    /* Hero */
+    header{background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(18px) saturate(1.6)}
+    .hero{position:relative;overflow:hidden;isolation:isolate;background:#04121d;color:#fff;padding-block:clamp(4rem,9vw,8rem)}
+    .hero::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgb(255 255 255/.06) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.06) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 60% 30%,#000,transparent 72%)}
+    .aurora{position:absolute;inset:0;z-index:-2;filter:blur(80px)}
+    .aurora i{position:absolute;width:45vmax;height:45vmax;border-radius:50%;opacity:.5;animation:drift 16s ease-in-out infinite alternate}
+    .aurora i:nth-child(1){background:#0369a1;left:-12vmax;top:-18vmax}
+    .aurora i:nth-child(2){background:#059669;right:-12vmax;top:-8vmax;animation-delay:-6s}
+    .aurora i:nth-child(3){background:#4338ca;left:35%;bottom:-32vmax;animation-delay:-11s}
+    @keyframes drift{to{transform:translate(9vmax,6vmax) scale(1.2)}}
+    h1{font-size:clamp(2.7rem,6.6vw,5rem)}
+    .shine{display:block;width:fit-content;padding-bottom:.1em;background:linear-gradient(100deg,#6ee7b7,#7dd3fc,#c4b5fd,#6ee7b7) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+    @keyframes shine{to{background-position:250% 0}}
+    .hero .lead,.hero .note{color:#bdd3e1}
+    .hero .btn-main{background:#6ee7b7;color:#04231a;box-shadow:0 0 36px rgb(110 231 183/.45)}
+    .hero .btn-alt{color:#fff;border-color:rgb(255 255 255/.3);backdrop-filter:blur(8px)}
+    .hero .btn-alt:hover{background:rgb(255 255 255/.1)}
+
+    /* Sample card */
+    .stage{perspective:1200px}
+    .month{position:relative;background:linear-gradient(160deg,rgb(255 255 255/.14),rgb(255 255 255/.04));border:1px solid rgb(255 255 255/.18);backdrop-filter:blur(22px);box-shadow:0 40px 90px -30px #000,0 0 80px -30px #34d399;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes rise{from{opacity:0;translate:0 40px}}
+    .split i{transition:flex-grow .5s}
+    .track i{transition:width .6s cubic-bezier(.2,.8,.2,1),background .3s;animation:grow 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes grow{from{width:0}}
+    .rows b{font-weight:600}
+    .try{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+    .try[hidden]{display:none}
+    .try p{width:100%;font-size:.85rem;color:#bdd3e1}
+    .try button{min-height:2.75rem;padding:0 .9rem;border-radius:999px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.08);color:#fff;font:600 .85rem "Work Sans",system-ui,sans-serif;cursor:pointer}
+    .try button:hover{background:rgb(255 255 255/.2)}
+    .try button:active{transform:scale(.95)}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+    /* Bento */
+    .bento{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-top:3rem}
+    .tile{grid-column:span 2;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;padding:1.75rem;border-radius:1.5rem;border:1px solid var(--line);background:var(--soft)}
+    .tile.wide{grid-column:span 4;background:#0b3550;border-color:#0b3550;color:#fff}
+    .tile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(18rem circle at var(--mx,50%) var(--my,50%),rgb(16 185 129/.18),transparent 60%)}
+    .tile:hover::after{opacity:1}
+    .tile .ico{background:var(--bg);margin-bottom:1.25rem}
+    .tile p{color:var(--muted);margin-top:.4rem}
+    .tile.wide p{color:#bdd3e1}
+    .tile.wide .ico{background:rgb(255 255 255/.12);color:#6ee7b7}
+    .art{margin-top:auto;padding-top:1.5rem}
+    .bars{display:flex;align-items:flex-end;gap:.5rem;width:100%;height:8rem}
+    .bars i{flex:1;border-radius:.4rem .4rem 0 0;background:linear-gradient(#6ee7b7,rgb(56 189 248/.25))}
+    .faces{display:flex;flex-wrap:wrap;gap:.4rem}
+    .faces i{font:600 .8rem "Work Sans",sans-serif;padding:.35rem .8rem;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+    .ring{width:6.5rem;height:6.5rem;padding:0;margin:auto auto 0 0;border-radius:50%;background:conic-gradient(var(--fill) 60%,var(--line) 0);mask:radial-gradient(circle,transparent 58%,#000 59%);translate:0 .5rem}
+    .cta{background:radial-gradient(60% 90% at 15% 0%,#0369a1,transparent),radial-gradient(60% 90% at 85% 100%,#047857,transparent),#04121d}
+
+    @supports (animation-timeline:view()){
+      @media (prefers-reduced-motion:no-preference){
+        .tile,.steps li{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+        @keyframes reveal{from{opacity:0;transform:translateY(40px) scale(.97)}}
+      }
     }
-    .feature-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-lg);
+    @media (max-width:60rem){.tile,.tile.wide{grid-column:span 3}.tile.wide{grid-column:1/-1}}
+    @media (max-width:40rem){.tile,.tile.wide{grid-column:1/-1}}
+    @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important}.month{transform:none}}
+
+    /* Theme tokens: light */
+    :root{--hero-bg:#eef8fb;--hero-ink:#082133;--hero-muted:#456072;--grid:rgb(12 74 110/.09);--a1:#7dd3fc;--a2:#6ee7b7;--a3:#c4b5fd;--aurora:.65;
+      --card:linear-gradient(160deg,rgb(255 255 255/.92),rgb(255 255 255/.68));--card-line:#fff;--card-shadow:0 40px 80px -35px rgb(12 74 110/.45),0 2px 10px rgb(12 74 110/.08);
+      --track:rgb(12 74 110/.12);--c-spent:#0284c7;--c-saved:#f59e0b;--c-left:#10b981;--s1:#047857;--s2:#0369a1;--s3:#6d28d9;
+      --btn:#0c4a6e;--btn-ink:#fff;--feature:linear-gradient(140deg,#d9f3ff,#dcfce9);--cta:#e6f6fa}
+    /* Theme tokens: dark */
+    :root[data-theme="dark"]{--bg:#050d16;--soft:#0b1725;--line:#1b2d41;--hero-bg:#050d16;--hero-ink:#fff;--hero-muted:#b4cbdb;--grid:rgb(255 255 255/.06);--a1:#0369a1;--a2:#059669;--a3:#5b21b6;--aurora:.5;
+      --card:linear-gradient(160deg,rgb(255 255 255/.12),rgb(255 255 255/.03));--card-line:rgb(255 255 255/.16);--card-shadow:0 40px 90px -30px #000,0 0 80px -30px #34d399;
+      --track:rgb(255 255 255/.13);--c-spent:#38bdf8;--c-saved:#fbbf24;--c-left:#6ee7b7;--s1:#6ee7b7;--s2:#7dd3fc;--s3:#c4b5fd;
+      --btn:#6ee7b7;--btn-ink:#04231a;--feature:linear-gradient(140deg,#0d3650,#0a3a33);--cta:#07121f}
+    .hero{background:var(--hero-bg);color:var(--hero-ink)}
+    .hero::after{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+    .aurora i{opacity:var(--aurora)}
+    .aurora i:nth-child(1){background:var(--a1)}.aurora i:nth-child(2){background:var(--a2)}.aurora i:nth-child(3){background:var(--a3)}
+    .shine{background-image:linear-gradient(100deg,var(--s1),var(--s2),var(--s3),var(--s1))}
+    .hero .lead,.hero .note,.hero .month figcaption,.hero .month .sub,.try p{color:var(--hero-muted)}
+    .month{background:var(--card);color:var(--hero-ink);border-color:var(--card-line);box-shadow:var(--card-shadow)}
+    .rows{border-color:var(--track)}.track{background:var(--track)}
+    .try button{color:var(--hero-ink);border-color:var(--track);background:var(--track)}
+    .try button:hover{background:transparent;border-color:var(--c-left)}
+    .btn-main,.hero .btn-main,.cta .btn-main{background:var(--btn);color:var(--btn-ink)}
+    .hero .btn-main{box-shadow:0 10px 30px -8px color-mix(in srgb,var(--btn) 65%,transparent)}
+    .hero .btn-alt,.cta .btn-alt{color:var(--hero-ink);border-color:color-mix(in srgb,var(--hero-ink) 25%,transparent)}
+    .hero .btn-alt:hover,.cta .btn-alt:hover{background:var(--track)}
+    .tile.wide{background:var(--feature);border-color:var(--line);color:var(--ink)}
+    .tile.wide p{color:var(--muted)}
+    .tile.wide .ico{background:var(--bg);color:var(--mint)}
+    .bars i{background:linear-gradient(var(--c-left),color-mix(in srgb,var(--c-spent) 35%,transparent))}
+    .cta{color:var(--hero-ink);background:radial-gradient(60% 90% at 15% 0%,color-mix(in srgb,var(--a1) 55%,transparent),transparent),radial-gradient(60% 90% at 85% 100%,color-mix(in srgb,var(--a2) 55%,transparent),transparent),var(--cta)}
+    .cta p{color:var(--hero-muted)}
+
+    /* Theme switch */
+    .sunmoon .moon,.sunmoon .sun{transform-origin:12px 12px;transition:transform .6s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+    .sunmoon .sun,:root[data-theme="dark"] .sunmoon .moon{opacity:0;transform:rotate(-90deg) scale(.3)}
+    :root[data-theme="dark"] .sunmoon .sun{opacity:1;transform:none}
+    ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+    .switching *,.switching *::before,.switching *::after{transition:none!important}
+
+    /* Extra animation */
+    .stage{position:relative}
+    .chip{position:absolute;z-index:2;padding:.55rem 1rem;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 14px 30px -12px rgb(0 0 0/.35);font-size:.8rem;font-weight:600;white-space:nowrap;animation:pop .6s 1s cubic-bezier(.3,1.6,.5,1) both,bob 5s 1.6s ease-in-out infinite}
+    .chip::before{content:"";display:inline-block;width:.55rem;height:.55rem;margin-right:.5rem;border-radius:50%;background:var(--c-left)}
+    .c1{top:-1.1rem;left:-1.5rem}.c2{bottom:-1.1rem;right:-.75rem;animation-delay:1.3s,2s}
+    @keyframes pop{from{opacity:0;scale:.4}}
+    @keyframes bob{50%{translate:0 -10px}}
+    .hero h1,.hero .lead,.hero .actions,.hero .note{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+    .hero .lead{animation-delay:.15s}.hero .actions{animation-delay:.28s}.hero .note{animation-delay:.4s}
+    .btn{position:relative;overflow:hidden}
+    .btn-main::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255/.55) 50%,transparent 70%);translate:-120% 0}
+    .btn-main:hover::after{translate:120% 0;transition:translate .7s}
+    .float{position:absolute;pointer-events:none;font-weight:700;color:#e11d48;animation:float 1s ease-out forwards}
+    :root[data-theme="dark"] .float{color:#fda4af}
+    @keyframes float{to{opacity:0;translate:0 -3.5rem}}
+    .tile{transition:translate .3s,border-color .3s}
+    .tile:hover{translate:0 -6px;border-color:var(--c-left)}
+    .tile .ico svg{transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
+    .tile:hover .ico svg{transform:scale(1.25) rotate(-8deg)}
+    .progress{display:none}
+    details[name="faq"]::details-content{block-size:0;overflow:hidden;transition:block-size .35s,content-visibility .35s allow-discrete}
+    details[name="faq"][open]::details-content{block-size:auto}
+    :root{interpolate-size:allow-keywords}
+    summary::after{transition:rotate .3s}details[open]>summary::after{rotate:180deg}
+
+    @supports (animation-timeline:view()){
+      @media (prefers-reduced-motion:no-preference){
+        .progress{display:block;position:fixed;inset:0 0 auto;height:3px;z-index:60;transform-origin:left;background:linear-gradient(90deg,var(--c-left),var(--c-spent),var(--s3));animation:fill linear;animation-timeline:scroll()}
+        @keyframes fill{from{transform:scaleX(0)}}
+        main h2{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+        .bars i{transform-origin:bottom;animation:growy linear both;animation-timeline:view();animation-range:entry 20% cover 40%}
+        @keyframes growy{from{transform:scaleY(.08)}}
+        .ring{animation:spin linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+        @keyframes spin{from{rotate:-216deg;opacity:.2}}
+        .faces i{animation:reveal linear both;animation-timeline:view();animation-range:entry 20% entry 100%}
+        .faces i:nth-child(2){animation-range:entry 45% cover 30%}.faces i:nth-child(3){animation-range:entry 70% cover 36%}
+      }
     }
-    .floating-element[data-animate-delay="2s"] {
-      animation-delay: -2s;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .feature-card { transition: none; }
-      .floating-element { animation: none; }
-    }
+    @media (max-width:60rem){.c1{left:.5rem}.c2{right:.5rem}}
+    @media (prefers-reduced-motion:reduce){.float{display:none}details::details-content{transition:none!important}}
   </style>
 </head>
-<body class="min-h-screen bg-white dark:bg-slate-950">
-  <a href="#main" class="skip-link">Skip to main content</a>
+<body>
+  <a href="#main" class="skip">Skip to main content</a>
 
-  <!-- Navigation -->
-  <header class="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
-      <div class="flex items-center justify-between h-16">
-        <div class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">
-            <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <div class="progress" aria-hidden="true"></div>
+  <header>
+    <div class="wrap bar">
+      <a class="logo" href="#main"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H20v14H5.5A2.5 2.5 0 0 1 3 16.5z"></path><path d="M3 8h17"></path><path d="M16 13h4"></path><circle cx="16" cy="13" r=".5" fill="currentColor"></circle>
-            </svg>
-          </div>
-          <span class="text-xl font-black text-slate-900 dark:text-slate-100">Mulanacious Budget</span>
-        </div>
-        <div class="hidden md:flex items-center gap-6">
-          <a href="#features" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Features</a>
-          <a href="#how-it-works" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">How it works</a>
-          <a href="#faq" class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">FAQ</a>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch theme">
-            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.463.402.807a6.5 6.5 0 0 0 8.268 8.268c.344-.215.829-.003.803.397z"></path>
-            </svg>
-          </button>
-          <a href="app.html?demo=1" class="btn btn-secondary btn-sm hidden sm:inline-flex">Try Demo</a>
-          <a href="account.html" class="btn btn-primary btn-sm hidden sm:inline-flex">Log In / Sign Up</a>
-        </div>
+            </svg></span>Mulanacious Budget</a>
+      <nav class="links" aria-label="Main navigation">
+        <a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a>
+      </nav>
+      <div class="tools">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme" title="Switch theme"><svg class="sunmoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.463.402.807a6.5 6.5 0 0 0 8.268 8.268c.344-.215.829-.003.803.397z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></g></svg></button>
+        <a class="btn btn-alt btn-sm" href="app.html?demo=1">Try Demo</a>
+        <a class="btn btn-main btn-sm" href="account.html">Log In / Sign Up</a>
+        <details class="menu">
+          <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <nav aria-label="Mobile navigation">
+            <a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a>
+            <a href="app.html?demo=1">Try Demo</a><a href="account.html">Log In / Sign Up</a>
+          </nav>
+        </details>
       </div>
-    </nav>
+    </div>
   </header>
 
   <main id="main">
-    <!-- Hero Section -->
-    <section class="hero-gradient relative overflow-hidden pt-32 pb-20 lg:pt-48 lg:pb-32" aria-labelledby="hero-title">
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--primary)/20%,_transparent_70%)]"></div>
-      <div class="absolute inset-0 bg-[url(&quot;data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E&quot;)] opacity-50"></div>
-
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div class="max-w-3xl">
-          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white text-sm font-medium mb-6">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            Shared budgets for the people who matter
-          </span>
-          <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
-            A calmer way to manage
-            <br>
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-sky-300">family finances</span>
-          </h1>
-          <p class="text-lg sm:text-xl text-slate-200/90 mb-8 max-w-2xl leading-relaxed">
-            Track spending, plan budgets, and reach savings goals together.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-4">
-            <a href="app.html?demo=1" class="btn btn-cta btn-lg group w-full sm:w-auto justify-center">
-              <i data-lucide="arrow-right" class="w-5 h-5"></i>
-              <span>Try Demo</span>
-              <i data-lucide="arrow-right" class="w-5 h-5 transition-transform group-hover:translate-x-1"></i>
-            </a>
-            <a href="account.html" class="btn hero-secondary btn-lg w-full sm:w-auto justify-center">
-              <span>Log In / Sign Up</span>
-            </a>
-          </div>
-          <p class="mt-6 text-sm text-slate-300/80">Secure email sign-in <span aria-hidden="true">·</span> Shared across your devices</p>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="wrap">
+        <div>
+          <h1 id="hero-title">A calmer way to manage <span class="shine">family finances</span></h1>
+          <p class="lead">Track spending, plan budgets, and reach savings goals together.</p>
+          <div class="actions">
+          <a class="btn btn-main" href="app.html?demo=1">Try Demo</a>
+          <a class="btn btn-alt" href="account.html">Log In / Sign Up</a>
+        </div>
+          <p class="note">Secure email sign-in. Shared across your devices.</p>
         </div>
 
-        <!-- Illustrative product preview -->
-        <div class="hidden xl:block absolute right-0 top-1/2 -translate-y-1/2">
-          <div class="floating-element animate-float-slow bg-white/5 border border-white/10 rounded-2xl p-6 w-80 backdrop-blur-sm">
-            <p class="text-xs uppercase tracking-widest text-slate-400 mb-4">Household overview</p>
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-                <i data-lucide="trending-up" class="w-5 h-5 text-emerald-400"></i>
-              </div>
-              <div>
-                <p class="text-xs text-slate-400">Shared household totals</p>
-                <p class="font-bold text-white text-lg">Income · spending · savings</p>
-              </div>
-            </div>
-            <div class="h-24 bg-gradient-to-t from-emerald-500/20 to-transparent rounded-lg"></div>
+        <div class="stage">
+        <span class="chip c1" aria-hidden="true">Salary added</span>
+        <span class="chip c2" aria-hidden="true">Goal 60% funded</span>
+        <figure class="month">
+          <figcaption><span>A household’s month</span><span>Sample figures</span></figcaption>
+          <p class="big" id="left">₱15,770</p>
+          <p class="sub">left from ₱65,000 income</p>
+          <div class="split" aria-hidden="true"><i id="s-spent" style="flex:41230;background:var(--c-spent)"></i><i style="flex:8000;background:var(--c-saved)"></i><i id="s-left" style="flex:15770;background:var(--c-left)"></i></div>
+          <ul class="key">
+            <li style="--c:var(--c-spent)">Spent <span id="spent">₱41,230</span></li><li style="--c:var(--c-saved)">Saved ₱8,000</li><li style="--c:var(--c-left)">Money left</li>
+          </ul>
+          <ul class="rows">
+            <li data-row="groceries" data-max="15000"><div><span>Groceries</span><span><b>₱12,400</b> of ₱15,000</span></div><div class="track" aria-hidden="true"><i style="--w:83%"></i></div></li>
+            <li data-row="bills" data-max="16000"><div><span>Bills</span><span><b>₱14,830</b> of ₱16,000</span></div><div class="track" aria-hidden="true"><i style="--w:93%;--c:var(--c-saved)"></i></div></li>
+            <li data-row="transport" data-max="6000"><div><span>Transport</span><span><b>₱4,200</b> of ₱6,000</span></div><div class="track" aria-hidden="true"><i style="--w:70%"></i></div></li>
+            <li data-row="goal" data-max="60000"><div><span>Emergency fund goal</span><span><b>₱36,000</b> of ₱60,000</span></div><div class="track" aria-hidden="true"><i style="--w:60%;--c:var(--c-spent)"></i></div></li>
+          </ul>
+          <div class="try" hidden>
+            <p>Add a sample expense</p>
+            <button type="button" data-add="groceries" data-amt="500">Groceries ₱500</button>
+            <button type="button" data-add="transport" data-amt="150">Transport ₱150</button>
+            <button type="button" data-reset>Reset</button>
           </div>
-          <div class="floating-element animate-float mt-6 bg-white/5 border border-white/10 rounded-2xl p-6 w-80 backdrop-blur-sm" data-animate-delay="2s">
-            <p class="text-xs uppercase tracking-widest text-slate-400 mb-4">Savings goals</p>
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 rounded-lg bg-sky-500/20 flex items-center justify-center">
-                <i data-lucide="flag" class="w-5 h-5 text-sky-400"></i>
-              </div>
-              <div>
-                <p class="text-xs text-slate-400">Shared with your household</p>
-                <p class="font-bold text-white text-lg">Progress everyone can see</p>
-              </div>
-            </div>
-            <div class="space-y-3 text-sm">
-              <div class="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2">
-                <span class="text-slate-200">Emergency fund</span>
-                <span class="text-emerald-300">Savings goal</span>
-              </div>
-              <div class="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2">
-                <span class="text-slate-200">Family trip</span>
-                <span class="text-sky-300">Savings goal</span>
-              </div>
-            </div>
-          </div>
+          <p class="sr" aria-live="polite" id="say"></p>
+        </figure>
         </div>
       </div>
     </section>
 
-    <!-- Features Section -->
-    <section id="features" class="py-20 lg:py-32 bg-slate-50 dark:bg-slate-900" aria-labelledby="features-title">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <h2 id="features-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
-            A clearer view of your household money
-          </h2>
-          <p class="text-lg text-slate-600 dark:text-slate-400">
-          Track spending, plan budgets, and reach savings goals together.
-          </p>
-        </div>
-
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <!-- Feature 1 -->
-          <article class="feature-card card p-6 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center mb-4">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 text-sky-700 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <section id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <h2 id="features-title">A clearer view of your household money</h2>
+        <ul class="bento">
+          <li class="tile wide"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Dashboard</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">See this month’s income, spending, and money left at a glance.</p>
-          </article>
-
-          <!-- Feature 2 -->
-          <article class="feature-card card p-6 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-4">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 text-emerald-700 dark:text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 7h13l-3-3"></path><path d="m20 7-3 3"></path><path d="M17 17H4l3 3"></path><path d="m4 17 3-3"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Transactions</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Add income and expenses, choose who can see them, and find them later.</p>
-          </article>
-
-          <!-- Feature 3 -->
-          <article class="feature-card card p-6 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-4">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 text-amber-700 dark:text-amber-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M11 3a9 9 0 1 0 10 10H11z"></path><path d="M14 3.5a9 9 0 0 1 6.5 6.5H14z"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Budgets</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Set shared or private spending limits and see how much remains.</p>
-          </article>
-
-          <!-- Feature 4 -->
-          <article class="feature-card card p-6 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-4">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 text-violet-700 dark:text-violet-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle><path d="m16 8 4-4"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Savings Goals</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Choose a savings target and follow your progress over time.</p>
-          </article>
-
-          <!-- Feature 5 -->
-          <article class="feature-card card p-6 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center mb-4">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 text-rose-700 dark:text-rose-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 3v18h18"></path><rect x="7" y="11" width="3" height="6" rx="1"></rect><rect x="13" y="7" width="3" height="10" rx="1"></rect><rect x="19" y="4" width="3" height="13" rx="1"></rect>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Insights</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">See household totals and compare income and spending over time.</p>
-          </article>
-
-          <!-- Feature 6 -->
-          <article class="feature-card card p-6 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center mb-4">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 text-indigo-700 dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 13 13 20 3 10V4h6z"></path><circle cx="7.5" cy="7.5" r="1"></circle>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Categories</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Organize household income and spending with clear categories.</p>
-          </article>
-
-          <!-- Feature 7 -->
-          <article class="feature-card card p-6 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center mb-4">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 text-orange-700 dark:text-orange-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              </svg></span><h3>Dashboard</h3><p>See this month’s income, spending, and money left at a glance.</p><div class="art bars" aria-hidden="true"><i style="height:38%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:66%"></i><i style="height:58%"></i><i style="height:74%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:70%"></i><i style="height:96%"></i></div></li>
+          <li class="tile "><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1z"></path><path d="M16 5.5a3 3 0 0 1 0 5.8"></path><path d="M18 14a5 5 0 0 1 3 4.5V20h-3"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Family Sharing</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Invite people to your household and choose Owner, Member, or Viewer access.</p>
-          </article>
-
-          <!-- Feature 8 -->
-          <article class="feature-card card p-6 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center mb-4">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 text-teal-700 dark:text-teal-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              </svg></span><h3>Family Sharing</h3><p>Invite people to your household and choose Owner, Member, or Viewer access.</p><div class="art faces" aria-hidden="true"><i>Owner</i><i>Member</i><i>Viewer</i></div></li>
+          <li class="tile "><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 3a9 9 0 1 0 10 10H11z"></path><path d="M14 3.5a9 9 0 0 1 6.5 6.5H14z"></path>
+              </svg></span><h3>Budgets</h3><p>Set shared or private spending limits and see how much remains.</p></li>
+          <li class="tile "><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle><path d="m16 8 4-4"></path>
+              </svg></span><h3>Savings Goals</h3><p>Choose a savings target and follow your progress over time.</p><div class="art ring" aria-hidden="true"></div></li>
+          <li class="tile "><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 7h13l-3-3"></path><path d="m20 7-3 3"></path><path d="M17 17H4l3 3"></path><path d="m4 17 3-3"></path>
+              </svg></span><h3>Transactions</h3><p>Add income and expenses, choose who can see them, and find them later.</p></li>
+          <li class="tile "><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"></path><rect x="7" y="11" width="3" height="6" rx="1"></rect><rect x="13" y="7" width="3" height="10" rx="1"></rect><rect x="19" y="4" width="3" height="13" rx="1"></rect>
+              </svg></span><h3>Insights</h3><p>See household totals and compare income and spending over time.</p></li>
+          <li class="tile "><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 13 13 20 3 10V4h6z"></path><circle cx="7.5" cy="7.5" r="1"></circle>
+              </svg></span><h3>Categories</h3><p>Organize household income and spending with clear categories.</p></li>
+          <li class="tile "><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">Data Ownership</h3>
-            <p class="text-slate-600 dark:text-slate-400 text-sm">Download a JSON backup containing only what your profile can access.</p>
-          </article>
+              </svg></span><h3>Data Ownership</h3><p>Download a JSON backup containing only what your profile can access.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="how-it-works" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">Start with the money you have today</h2>
+        <p class="lead">No bank connection or spreadsheet import needed. Add details as you go.</p>
+        <ol class="steps">
+          <li><h3>Add income and spending</h3><p>Enter an amount, pick a category, and add an optional note or family profile.</p></li>
+          <li><h3>Plan monthly budgets</h3><p>Choose spending limits that work for your household and check your progress.</p></li>
+          <li><h3>Save toward a goal</h3><p>Set a target for something important and keep track of how far you’ve come.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <div>
+        <details name="faq">
+          <summary><h3>Is my financial data private?</h3></summary>
+          <p>Your account data is stored in the household database and protected by account, profile, and household access checks. You can mark entries and budgets private; those are visible only to the profile that created them. Use a strong password and keep your profile PIN private.</p>
+        </details>
+        <details name="faq">
+          <summary><h3>Can multiple family members use it?</h3></summary>
+          <p>Invite people by email to join your household from their own devices. Choose Owner, Member, or Viewer access. Additional profiles let one login manage a household’s child or shared-use profiles.</p>
+        </details>
+        <details name="faq">
+          <summary><h3>How do I back up my data?</h3></summary>
+          <p>Open Settings and choose Export JSON to download data visible to your current profile. Import JSON adds your permitted entries without replacing other household members’ records.</p>
+        </details>
+        <details name="faq">
+          <summary><h3>Does it work on mobile?</h3></summary>
+          <p>Yes. The layout adapts to phones, tablets, and desktop screens, with touch-friendly navigation on smaller devices.</p>
+        </details>
+        <details name="faq">
+          <summary><h3>Which currency and timezone does it use?</h3></summary>
+          <p>Budgets display in Philippine Peso (₱) and use Asia/Manila time for dates.</p>
+        </details>
+        <details name="faq">
+          <summary><h3>Is there a dark mode?</h3></summary>
+          <p>Yes. Choose Light, Dark, or System Default in Settings.</p>
+        </details>
         </div>
       </div>
     </section>
 
-    <!-- How It Works Section -->
-    <section id="how-it-works" class="py-20 lg:py-32 bg-white dark:bg-slate-950" aria-labelledby="how-it-works-title">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <h2 id="how-it-works-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
-            Start with the money you have today
-          </h2>
-          <p class="text-lg text-slate-600 dark:text-slate-400">
-            No bank connection or spreadsheet import needed. Add details as you go.
-          </p>
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap">
+        <h2 id="cta-title">Bring your household budget together</h2>
+        <p>Try the demo, or create an account to invite your household and keep budgets in sync across devices.</p>
+        <div class="actions">
+          <a class="btn btn-main" href="app.html?demo=1">Try Demo</a>
+          <a class="btn btn-alt" href="account.html">Log In / Sign Up</a>
         </div>
-
-        <div class="grid md:grid-cols-3 gap-6">
-          <article class="card p-7">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-sky-100 text-sky-800 font-bold mb-5">01</span>
-            <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Add income and spending</h3>
-            <p class="text-slate-600 dark:text-slate-400">Enter an amount, pick a category, and add an optional note or family profile.</p>
-          </article>
-          <article class="card p-7">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-bold mb-5">02</span>
-            <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Plan monthly budgets</h3>
-            <p class="text-slate-600 dark:text-slate-400">Choose spending limits that work for your household and check your progress.</p>
-          </article>
-          <article class="card p-7">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-100 text-amber-900 font-bold mb-5">03</span>
-            <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Save toward a goal</h3>
-            <p class="text-slate-600 dark:text-slate-400">Set a target for something important and keep track of how far you’ve come.</p>
-          </article>
-        </div>
-
-        <div class="text-center mt-10">
-          <a href="app.html?demo=1" class="btn btn-secondary btn-lg inline-flex">
-            <i data-lucide="arrow-right" class="w-5 h-5"></i>
-            <span>Try Demo</span>
-          </a>
-          <a href="account.html" class="btn btn-primary btn-lg inline-flex">
-            <span>Log In / Sign Up</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section id="faq" class="py-20 lg:py-32 bg-slate-50 dark:bg-slate-900" aria-labelledby="faq-title">
-      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16">
-          <h2 id="faq-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4">
-            Frequently Asked Questions
-          </h2>
-        </div>
-
-        <div class="space-y-4">
-          <details class="card group">
-            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Is my financial data private?</h3>
-              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Your account data is stored in the household database and protected by account, profile, and household access checks. You can mark entries and budgets private; those are visible only to the profile that created them. Use a strong password and keep your profile PIN private.</p>
-            </div>
-          </details>
-
-          <details class="card group">
-            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Can multiple family members use it?</h3>
-              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Invite people by email to join your household from their own devices. Choose Owner, Member, or Viewer access. Additional profiles let one login manage a household’s child or shared-use profiles.</p>
-            </div>
-          </details>
-
-          <details class="card group">
-            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">How do I back up my data?</h3>
-              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Open Settings and choose Export JSON to download data visible to your current profile. Import JSON adds your permitted entries without replacing other household members’ records.</p>
-            </div>
-          </details>
-
-          <details class="card group">
-            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Does it work on mobile?</h3>
-              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Yes. The layout adapts to phones, tablets, and desktop screens, with touch-friendly navigation on smaller devices.</p>
-            </div>
-          </details>
-
-          <details class="card group">
-            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Which currency and timezone does it use?</h3>
-              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Budgets display in Philippine Peso (₱) and use Asia/Manila time for dates.</p>
-            </div>
-          </details>
-
-          <details class="card group">
-            <summary class="p-6 flex items-center justify-between cursor-pointer list-none">
-              <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Is there a dark mode?</h3>
-              <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div class="px-6 pb-6 text-slate-600 dark:text-slate-400">
-              <p>Yes. Choose Light, Dark, or System Default in Settings.</p>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section class="py-20 lg:py-32 bg-gradient-to-br from-sky-600 via-sky-700 to-emerald-700" aria-labelledby="cta-title">
-      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 id="cta-title" class="text-3xl sm:text-4xl font-black text-white mb-4">
-        Bring your household budget together
-        </h2>
-        <p class="text-lg text-sky-100 mb-8 max-w-2xl mx-auto">
-          Try the demo, or create an account to invite your household and keep budgets in sync across devices.
-        </p>
-        <a href="app.html?demo=1" class="btn btn-secondary btn-lg inline-flex bg-white text-sky-700 hover:bg-sky-50">
-          <i data-lucide="arrow-right" class="w-5 h-5"></i>
-          <span>Try Demo</span>
-        </a>
-        <a href="account.html" class="btn btn-primary btn-lg inline-flex ml-2">
-          <span>Log In / Sign Up</span>
-        </a>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-slate-950 text-slate-400 py-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid md:grid-cols-4 gap-8 mb-8">
+  <footer>
+    <div class="wrap">
+      <div class="cols">
+        <div><div class="logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H20v14H5.5A2.5 2.5 0 0 1 3 16.5z"></path><path d="M3 8h17"></path><path d="M16 13h4"></path><circle cx="16" cy="13" r=".5" fill="currentColor"></circle>
+            </svg></span>Mulanacious Budget</div><p>Track spending, plan budgets, and reach savings goals together.</p></div>
         <div>
-          <div class="flex items-center gap-2 mb-4">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center">
-              <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H20v14H5.5A2.5 2.5 0 0 1 3 16.5z"></path><path d="M3 8h17"></path><path d="M16 13h4"></path><circle cx="16" cy="13" r=".5" fill="currentColor"></circle>
-              </svg>
-            </div>
-            <span class="text-xl font-black text-white">Mulanacious Budget</span>
-          </div>
-          <p class="text-sm text-slate-500">Track spending, plan budgets, and reach savings goals together.</p>
-        </div>
-        <div>
-          <h4 class="font-semibold text-white mb-3">Product</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="app.html#dashboard" class="hover:text-white transition-colors">Dashboard</a></li>
-            <li><a href="app.html#transactions" class="hover:text-white transition-colors">Transactions</a></li>
-            <li><a href="app.html#budgets" class="hover:text-white transition-colors">Budgets</a></li>
-            <li><a href="app.html#goals" class="hover:text-white transition-colors">Goals</a></li>
-            <li><a href="app.html#insights" class="hover:text-white transition-colors">Insights</a></li>
+          <h2>Product</h2>
+          <ul>
+            <li><a href="app.html#dashboard">Dashboard</a></li>
+            <li><a href="app.html#transactions">Transactions</a></li>
+            <li><a href="app.html#budgets">Budgets</a></li>
+            <li><a href="app.html#goals">Goals</a></li>
+            <li><a href="app.html#insights">Insights</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="font-semibold text-white mb-3">Resources</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="#features" class="hover:text-white transition-colors">Features</a></li>
-            <li><a href="#how-it-works" class="hover:text-white transition-colors">How it works</a></li>
-            <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How it works</a></li>
+            <li><a href="#faq">FAQ</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="font-semibold text-white mb-3">Your data</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="#faq" class="hover:text-white transition-colors">Privacy and backups</a></li>
-            <li><a href="app.html#settings" class="hover:text-white transition-colors">Export your data</a></li>
+          <h2>Your data</h2>
+          <ul>
+            <li><a href="#faq">Privacy and backups</a></li>
+            <li><a href="app.html#settings">Export your data</a></li>
           </ul>
         </div>
       </div>
-      <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-        <p class="text-sm text-slate-500">© <span id="current-year"></span> Mulanacious Budget</p>
-        <a href="#main" class="text-sm text-slate-500 hover:text-white transition-colors">Back to top ↑</a>
-      </div>
+      <div class="end"><p>© <span id="current-year"></span> Mulanacious Budget</p><a href="#main">Back to top</a></div>
     </div>
   </footer>
 
-  <!-- Initialize Lucide -->
   <script>
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
     document.getElementById('current-year').textContent = new Date().getFullYear();
+    const menu = document.querySelector('.menu');
+    menu.addEventListener('click', e => { if (e.target.closest('nav a')) menu.open = false; });
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.open = false; });
+  </script>
+  <script>
+    (() => {
+      const $ = s => document.querySelector(s);
+      const peso = n => '₱' + Math.round(n).toLocaleString('en-PH');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start = { groceries: 12400, transport: 4200 };
+      let spent = 41230, shown = 15770, frame;
+      const values = { ...start };
+
+      function count(to) {
+        cancelAnimationFrame(frame);
+        if (calm) { shown = to; $('#left').textContent = peso(to); return; }
+        const from = shown, t0 = performance.now();
+        const step = now => {
+          const p = Math.min(Math.max((now - t0) / 600, 0), 1);
+          shown = from + (to - from) * (1 - (1 - p) ** 3);
+          $('#left').textContent = peso(shown);
+          if (p < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+      }
+
+      function draw() {
+        const left = 65000 - 8000 - spent;
+        for (const [key, value] of Object.entries(values)) {
+          const row = $(`[data-row="${key}"]`), max = +row.dataset.max, bar = row.querySelector('.track i');
+          row.querySelector('b').textContent = peso(value);
+          bar.style.width = Math.min(value / max * 100, 100) + '%';
+          bar.style.background = value > max ? '#f43f5e' : value / max > .9 ? 'var(--c-saved)' : 'var(--c-left)';
+        }
+        $('#spent').textContent = peso(spent);
+        $('#s-spent').style.flexGrow = spent;
+        $('#s-left').style.flexGrow = Math.max(left, 0);
+        count(left);
+        $('#say').textContent = peso(left) + ' left';
+      }
+
+      $('.try').hidden = false;
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        const amount = +b.dataset.amt;
+        if (65000 - 8000 - spent < amount) return;
+        values[b.dataset.add] += amount; spent += amount; draw();
+        const note = document.createElement('span');
+        note.className = 'float'; note.textContent = '−' + peso(amount); note.setAttribute('aria-hidden', 'true');
+        note.style.left = b.offsetLeft + 16 + 'px'; note.style.top = b.offsetTop + 'px';
+        b.offsetParent.append(note); setTimeout(() => note.remove(), 1000);
+      }));
+      $('[data-reset]').addEventListener('click', () => { Object.assign(values, start); spent = 41230; draw(); });
+
+      if (!calm) { shown = 0; count(15770); }
+
+      if (!calm && matchMedia('(pointer: fine)').matches) {
+        const stage = $('.stage'), card = $('.month');
+        stage.addEventListener('pointermove', e => {
+          const r = stage.getBoundingClientRect();
+          card.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 9 + 'deg');
+          card.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 7 + 'deg');
+        });
+        stage.addEventListener('pointerleave', () => { card.style.removeProperty('--rx'); card.style.removeProperty('--ry'); });
+      }
+      document.querySelectorAll('.tile').forEach(t => t.addEventListener('pointermove', e => {
+        const r = t.getBoundingClientRect();
+        t.style.setProperty('--mx', e.clientX - r.left + 'px');
+        t.style.setProperty('--my', e.clientY - r.top + 'px');
+      }));
+    })();
   </script>
   <script type="module">
-    import { applyTheme, getThemePreference, setThemePreference } from './theme.js';
-    applyTheme(getThemePreference());
-    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
-      button.addEventListener('click', () => {
-        const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-        setThemePreference(current === 'dark' ? 'light' : 'dark');
-      });
+    const root = document.documentElement;
+    let theme;
+    try { theme = await import('./theme.js'); } catch { /* standalone preview */ }
+    if (theme) theme.applyTheme(theme.getThemePreference());
+    const toggle = document.querySelector('[data-theme-toggle]');
+    const label = () => {
+      const text = root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      toggle.setAttribute('aria-label', text);
+      toggle.title = text;
+    };
+    label();
+    new MutationObserver(label).observe(root, { attributeFilter: ['data-theme'] });
+    toggle.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      const apply = () => {
+        if (theme) return theme.setThemePreference(next);
+        root.dataset.theme = next;
+        try { localStorage.setItem('mulanacious-theme', next); } catch {}
+      };
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+      const r = toggle.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.classList.add('switching');
+      const change = document.startViewTransition(apply);
+      change.ready.then(() => root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
+      )).catch(() => {});
+      change.finished.finally(() => root.classList.remove('switching'));
     });
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (getThemePreference() === 'system') applyTheme('system');
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (theme && theme.getThemePreference() === 'system') theme.applyTheme('system');
     });
   </script>
 </body>
