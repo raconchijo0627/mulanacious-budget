@@ -554,7 +554,7 @@
     if (theme) theme.applyTheme(theme.getThemePreference());
     const toggle = document.querySelector('[data-theme-toggle]');
     const label = () => {
-      const text = root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      const text = root.dataset.theme === 'dark' ? '' : '';
       toggle.setAttribute('aria-label', text);
       toggle.title = text;
     };
