@@ -277,6 +277,11 @@
     }
     @media (max-width:60rem){.c1{left:.5rem}.c2{right:.5rem}}
     @media (prefers-reduced-motion:reduce){.float{display:none}details::details-content{transition:none!important}}
+
+    /* theme.js rebuilds the toggle with an .sr-only label and a new icon */
+    .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    [data-theme-toggle] svg:not(.sunmoon){animation:turn .6s cubic-bezier(.3,1.5,.5,1)}
+    @keyframes turn{from{rotate:-90deg;scale:.3;opacity:0}}
   </style>
 </head>
 <body>
@@ -554,7 +559,7 @@
     if (theme) theme.applyTheme(theme.getThemePreference());
     const toggle = document.querySelector('[data-theme-toggle]');
     const label = () => {
-      const text = root.dataset.theme === 'dark' ? '' : '';
+      const text = root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
       toggle.setAttribute('aria-label', text);
       toggle.title = text;
     };
