@@ -208,7 +208,7 @@ const App = {
         <div class="flex justify-end mb-4">
           <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme"></button>
         </div>
-        <p class="text-sm font-semibold text-sky-500 mb-2">ACCOUNT SETUP</p>
+        <p class="text-sm font-semibold text-sky-500 mb-2">Account setup</p>
         <h1 id="setup-title" class="text-2xl sm:text-3xl font-bold mb-2">Finish setting up your budget</h1>
         <p class="text-slate-500 mb-6">Your progress is saved to your account. You can continue on this device without creating duplicate profiles or households.</p>
         <form id="account-setup-form" class="space-y-4">
@@ -426,37 +426,40 @@ const App = {
         </div>
       `;
       this.elements.appContext.querySelector('#household-select').addEventListener('change', async event => {
-        event.currentTarget.disabled = true;
+        const control = event.currentTarget;
+        control.disabled = true;
         try {
           await apiRequest('households/switch', {
             method: 'POST',
-            body: { householdId: event.currentTarget.value }
+            body: { householdId: control.value }
           });
           const { profiles: availableProfiles } = await apiRequest('profiles');
           this._showProfileChooser(availableProfiles);
         } catch (error) {
           Toast.error(error.message || 'Could not switch households.');
-          event.currentTarget.disabled = false;
+          control.disabled = false;
         }
       });
       this.elements.appContext.querySelector('#switch-profile').addEventListener('click', async event => {
-        event.currentTarget.disabled = true;
+        const control = event.currentTarget;
+        control.disabled = true;
         try {
           await apiRequest('profiles/clear-selection', { method: 'POST', body: {} });
           this._showProfileChooser(profiles);
         } catch (error) {
           Toast.error(error.message || 'Could not switch profiles.');
-          event.currentTarget.disabled = false;
+          control.disabled = false;
         }
       });
       this.elements.appContext.querySelector('#log-out').addEventListener('click', async event => {
-        event.currentTarget.disabled = true;
+        const control = event.currentTarget;
+        control.disabled = true;
         try {
           await apiRequest('auth/logout', { method: 'POST', body: {} });
           location.replace('account.html');
         } catch (error) {
           Toast.error(error.message || 'Could not log out.');
-          event.currentTarget.disabled = false;
+          control.disabled = false;
         }
       });
       if (window.lucide) window.lucide.createIcons();
@@ -588,10 +591,14 @@ const App = {
    */
   _toggleMobileMenu() {
     if (!this.elements.mobileNav || !this.elements.mobileMenuBtn) return;
-    const isOpen = this.elements.mobileNav.classList.toggle('hidden');
-    this.elements.mobileMenuBtn.setAttribute('aria-expanded', !isOpen);
-    const icon = this.elements.mobileMenuBtn.querySelector('i');
-    if (icon) icon.dataset.lucide = isOpen ? 'menu' : 'x';
+    const isHidden = this.elements.mobileNav.classList.toggle('hidden');
+    this.elements.mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+    this._setMenuIcon(isHidden ? 'menu' : 'x');
+  },
+
+  /** Lucide swaps <i> for <svg>, so rebuild the icon each time */
+  _setMenuIcon(name) {
+    this.elements.mobileMenuBtn.innerHTML = `<i data-lucide="${name}" class="w-6 h-6"></i>`;
     if (window.lucide) window.lucide.createIcons();
   },
 
@@ -603,9 +610,7 @@ const App = {
     if (!this.elements.mobileNav || !this.elements.mobileMenuBtn) return;
     this.elements.mobileNav.classList.add('hidden');
     this.elements.mobileMenuBtn.setAttribute('aria-expanded', 'false');
-    const icon = this.elements.mobileMenuBtn.querySelector('i');
-    if (icon) icon.dataset.lucide = 'menu';
-    if (window.lucide) window.lucide.createIcons();
+    this._setMenuIcon('menu');
   },
 
   /**

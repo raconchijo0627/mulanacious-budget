@@ -35,11 +35,11 @@ function showScreen(name) {
   message.classList.add('hidden');
   toggle.classList.toggle('hidden', !['login', 'signup'].includes(name));
   const copy = {
-    login: ['WELCOME BACK', 'Log in', 'Use your email and password to continue.'],
-    signup: ['GET STARTED', 'Create your account', 'Verify your email to start a shared household budget.'],
-    code: ['EMAIL VERIFICATION', 'Check your email', 'Enter the 6-digit code. It expires in 5 minutes.'],
-    forgot: ['ACCOUNT RECOVERY', 'Reset your password', 'We’ll send a reset code if an account matches that email.'],
-    reset: ['ACCOUNT RECOVERY', 'Choose a new password', 'Enter the code from your email and choose a strong password.']
+    login: ['Welcome back', 'Log in', 'Use your email and password to continue.'],
+    signup: ['Get started', 'Create your account', 'Verify your email to start a shared household budget.'],
+    code: ['Email verification', 'Check your email', 'Enter the 6-digit code. It expires in 5 minutes.'],
+    forgot: ['Account recovery', 'Reset your password', 'We’ll send a reset code if an account matches that email.'],
+    reset: ['Account recovery', 'Choose a new password', 'Enter the code from your email and choose a strong password.']
   }[name];
   eyebrow.textContent = copy[0];
   title.textContent = copy[1];
@@ -68,12 +68,15 @@ function savePendingChallenge(purpose, id) {
 
 async function submitRequest(button, action) {
   button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
   try {
     await action();
   } catch (error) {
     showMessage(error.message || 'Something went wrong. Please try again.', true);
   } finally {
-    button.disabled = false;
+    button.removeAttribute('aria-busy');
+    // Keep the resend button locked while its countdown runs
+    button.disabled = button.dataset.cooldown === 'true';
   }
 }
 
@@ -152,6 +155,17 @@ forms.reset.addEventListener('submit', event => {
   });
 });
 
+document.querySelectorAll('[data-reveal]').forEach(button => {
+  button.addEventListener('click', () => {
+    const input = document.getElementById(button.dataset.reveal);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.textContent = show ? 'Hide' : 'Show';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+});
+
 toggleAction.addEventListener('click', () => showScreen(screen === 'signup' ? 'login' : 'signup'));
 document.querySelector('[data-action="forgot"]').addEventListener('click', () => showScreen('forgot'));
 
@@ -179,12 +193,14 @@ function startResendTimer() {
   const button = document.getElementById('resend-code');
   let seconds = 60;
   button.disabled = true;
+  button.dataset.cooldown = 'true';
   clearInterval(resendTimer);
   button.textContent = `Resend code in ${seconds}s`;
   resendTimer = setInterval(() => {
     seconds -= 1;
     if (seconds <= 0) {
       clearInterval(resendTimer);
+      delete button.dataset.cooldown;
       button.disabled = false;
       button.textContent = 'Resend code';
     } else {
